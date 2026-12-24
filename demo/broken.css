@@ -1,0 +1,24 @@
+/* Looks right in every screenshot. Every line here is a real, common mistake. */
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Sora;src:url(/fonts/sora-latin-600-normal.woff2);font-weight:600}
+body{font-family:Sora,sans-serif}
+*:focus{outline:none}
+.banner{height:210px;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+.stat{height:104px}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:16px}
+.person{position:relative;height:76px}
+.person img{position:absolute;left:0;top:16px}
+.who{position:absolute;left:58px;top:14px}
+.name{width:190px;white-space:nowrap;overflow:hidden}
+.owes{position:absolute;right:132px;top:24px}
+.btn{width:112px;height:38px;white-space:nowrap}
+.person .btn{position:absolute;right:0;top:19px}
+.photo{width:100%}
+.add{height:52px;line-height:48px}
+@media(max-width:640px){
+  .cols{display:block}.cols>*+*{margin-top:16px}
+  .stats{gap:8px}.stat{padding:12px 10px;height:78px}.stat b{font-size:19px}.stat span{font-size:12px}
+  .name{width:104px}.owes{right:104px}.btn{width:92px;font-size:14px}
+  .banner,.panel{min-width:350px}
+}

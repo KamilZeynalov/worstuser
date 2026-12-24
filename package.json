@@ -1,0 +1,58 @@
+{
+  "name": "worstuser",
+  "version": "0.1.0",
+  "description": "Your UI looks great. Now meet your worst user. Ten difficult visitors walk through your page and show you what breaks.",
+  "type": "module",
+  "bin": {
+    "worstuser": "bin/worstuser.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "demo",
+    "assets/fonts",
+    "skills"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node bin/worstuser.js demo",
+    "docs": "node scripts/build-docs.js"
+  },
+  "keywords": [
+    "ui",
+    "testing",
+    "stress-test",
+    "i18n",
+    "l10n",
+    "rtl",
+    "accessibility",
+    "a11y",
+    "overflow",
+    "layout",
+    "responsive",
+    "playwright",
+    "claude-code",
+    "claude-skill",
+    "agent-skill",
+    "vibe-coding"
+  ],
+  "license": "MIT",
+  "author": "Kamil Zeynalov",
+  "dependencies": {
+    "gifenc": "1.0.3",
+    "playwright-core": "^1.60.0",
+    "pngjs": "7.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KamilZeynalov/worstuser.git"
+  },
+  "homepage": "https://kamilzeynalov.github.io/worstuser/",
+  "bugs": "https://github.com/KamilZeynalov/worstuser/issues"
+}

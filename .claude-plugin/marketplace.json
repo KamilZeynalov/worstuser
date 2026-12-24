@@ -1,0 +1,5 @@
+{
+  "name": "worstuser",
+  "owner": { "name": "Kamil Zeynalov" },
+  "plugins": [{ "name": "worstuser", "source": "./", "description": "Send ten difficult visitors to your page and fix what breaks." }]
+}

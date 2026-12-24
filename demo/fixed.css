@@ -1,0 +1,20 @@
+/* The same design, with room for people. */
+@font-face{font-family:Onest;src:url(/fonts/onest-latin.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Onest;src:url(/fonts/onest-latin-ext.woff2);font-weight:100 900;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+body{font-family:Onest,sans-serif;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top,nav,.bar{flex-wrap:wrap;row-gap:8px}
+.bar{gap:12px}
+.banner{background-color:var(--sea);min-height:210px}
+.banner p{max-width:min(34ch,100%)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin:16px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
+.person{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 0}
+.person img{flex:none;background:#cfe0db}
+.who{flex:1 1 130px;min-width:0}
+.btn{padding:10px 16px;min-height:38px}
+.photo{width:100%;height:auto;aspect-ratio:3/2;background:#cfe0db}
+.add{display:block;width:100%;background:none;padding:14px;font:inherit;font-weight:600;color:var(--sea)}
+.note{padding:20px 0 6px;color:var(--sub)}
+.note .btn{margin-top:12px;display:block}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}

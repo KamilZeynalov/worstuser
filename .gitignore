@@ -1,0 +1,4 @@
+node_modules/
+worstuser-report/
+*.tgz
+.DS_Store

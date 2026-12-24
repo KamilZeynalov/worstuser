@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tern: shared house money</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/{{variant}}.css">
+</head>
+<body data-variant="{{variant}}">
+<header class="top">
+  <a class="logo" href="#top" translate="no">tern</a>
+  <nav><a href="#balances">Balances</a><a href="#receipts">Receipts</a><a href="#house">House</a></nav>
+</header>
+<main id="top">
+  <section class="banner">
+    <h1>Maple Street, December</h1>
+    <p>Rent went out on the 1st. Four people still need to settle up.</p>
+  </section>
+  <section class="stats" id="stats" aria-label="This month"></section>
+  <div class="cols">
+    <section class="panel" id="balances">
+      <div class="bar"><h2>Who owes what</h2><button class="btn ghost" type="button">Remind all</button></div>
+      <div id="people" aria-live="polite"></div>
+    </section>
+    <aside class="panel" id="receipts">
+      <h2>Latest receipt</h2>
+      {{photo}}
+      <p class="cap">Olive oil, rice, and the good coffee.</p>
+      {{add}}
+    </aside>
+  </div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

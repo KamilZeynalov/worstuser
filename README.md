@@ -1,6 +1,6 @@
 # worstuser
 
-**Your UI looks great. Now meet your worst user.**
+**Your UI looks great. Now meet your worst user.** · [Azərbaycanca](README.az.md)
 
 ```bash
 npx worstuser localhost:3000
@@ -13,6 +13,8 @@ Every screenshot has Maya Cole, $42.10 and four tidy rows. Then real people arri
 No account, no API key, no config. It runs on your machine with the Chrome or Edge you already have, and sends nothing anywhere.
 
 [**See a full report**](https://kamilzeynalov.github.io/worstuser/) · [the same app after fixing it](https://kamilzeynalov.github.io/worstuser/fixed/) · or try it now: `npx worstuser demo --open`
+
+Straight from this repository, without npm: `npx github:KamilZeynalov/worstuser demo --open`
 
 ## Who is coming
 

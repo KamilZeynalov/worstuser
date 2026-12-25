@@ -13,7 +13,7 @@ This plugin lets Claude open a web page you are building as fourteen difficult v
 
 - It runs the open source npm package [`worstuser`](https://www.npmjs.com/package/worstuser), pinned to an exact version, through `npx`. The first run downloads it and its three dependencies (`playwright-core`, `pngjs`, `gifenc`) from the npm registry.
 - It drives the Chrome or Edge already on your machine and opens only the address you give it.
-- Reports are written to a folder in your project. Nothing is uploaded: no analytics, no account, no API key.
+- Reports are written to a folder in your project. Nothing is uploaded: no analytics, no account, no API key. Reports hold screenshots, so if your page shows personal data, they do too. See the [privacy page](https://github.com/KamilZeynalov/worstuser/blob/main/PRIVACY.md).
 - `worstuser-walk` performs real clicks and typing. Use it on a development or test server, never on a live shop.
 
 ## Requirements

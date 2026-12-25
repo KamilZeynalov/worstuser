@@ -3,9 +3,22 @@
   "displayName": "Worst User",
   "version": "0.1.0",
   "description": "Opens your page as fourteen difficult visitors (long names, right-to-left, 200% text, no mouse, no signal), shows what breaks and tests the CSS fix on the page.",
-  "author": { "name": "Kamil Zeynalov", "url": "https://github.com/KamilZeynalov" },
+  "author": {
+    "name": "Kamil Zeynalov",
+    "url": "https://github.com/KamilZeynalov"
+  },
   "homepage": "https://kamilzeynalov.github.io/worstuser/play/",
   "repository": "https://github.com/KamilZeynalov/worstuser",
   "license": "MIT",
-  "keywords": ["ui", "testing", "accessibility", "i18n", "rtl", "responsive"]
+  "keywords": [
+    "ui",
+    "testing",
+    "accessibility",
+    "i18n",
+    "rtl",
+    "responsive"
+  ],
+  "privacyPolicyUrl": "https://github.com/KamilZeynalov/worstuser/blob/main/PRIVACY.md",
+  "supportUrl": "https://github.com/KamilZeynalov/worstuser/issues",
+  "documentationUrl": "https://github.com/KamilZeynalov/worstuser#readme"
 }

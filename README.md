@@ -6,9 +6,9 @@
 npx worstuser localhost:3000
 ```
 
-![Ten visitors open a nice looking app one by one. A long German name is cut off, Azerbaijani letters fall out of the font, large text spills out of its boxes, an empty list says nothing. At the end everybody has left.](assets/worstuser.gif)
+![Ten visitors open a nice looking app one by one. A long German name is cut off, Azerbaijani letters fall out of the font, large text spills out of its boxes, an empty list says nothing. At the end everybody has left, and a tested CSS patch brings six of them back.](assets/worstuser.gif)
 
-Every screenshot has Maya Cole, $42.10 and four tidy rows. Then real people arrive. `worstuser` opens your page as ten of them, finds what breaks, and shows you before and after.
+Every screenshot has Maya Cole, $42.10 and four tidy rows. Then real people arrive. `worstuser` opens your page as ten of them, finds what breaks, measures how far it held, and hands you CSS that it has already tested on your page.
 
 No account, no API key, no config. It runs on your machine with the Chrome or Edge you already have, and sends nothing anywhere.
 
@@ -33,14 +33,46 @@ Straight from this repository, without npm: `npx github:KamilZeynalov/worstuser 
 
 They are not edge cases. They are people. The joke is on the page.
 
+## It tests its own fixes
+
+Most tools stop at "this is broken". `worstuser` tries small CSS changes on your live page and keeps one only if:
+
+1. the visitor stops complaining,
+2. nothing new breaks,
+3. your normal page still looks the same, compared pixel by pixel.
+
+Then it puts all of them on the page at once and invites everybody again.
+
+```
+  5 of 7 stayed. 6 new problems.
+  patch.css brings 2 back, tested on the page: 7 of 7 would stay.
+```
+
+That is a real run on a popular free Bootstrap template, with 0% of the normal page changed. When two fixes fight over one element, it looks for the version that suits both. When nothing passes, it says so instead of guessing. Missing messages, alt text and scripts need you (or your agent), not CSS.
+
+## It finds the breaking point
+
+Not "fails at 200%", but **"holds until text is at 150%"**, **"holds down to 365 px"**, **"room for about 14 characters, this text has 23"**. Now you can decide if that is enough.
+
+## Test the whole site
+
+```bash
+npx worstuser localhost:3000 --crawl 20
+```
+
+One map, pages down and visitors across, with a full report behind every page. It stays on your site and does not follow links that look like log out or delete.
+
+Something behind a button? `--click "#open-menu"` presses it before the visitors arrive.
+
 ## What you get
 
 A folder called `worstuser-report`:
 
 - `index.html`: the report. Drag to compare your version with theirs.
+- `patch.css`: the tested fixes. Proof and starting point: move the ideas into your real styles.
 - `fixes.md`: a to-do list with selectors, written for a coding agent (or you).
 - `worstuser.gif`: the visit as a short GIF, for the pull request.
-- `result.json`: everything, for scripts.
+- `result.json`: everything, for scripts. The next run compares with it: *"Since last time: Nana Rose came back."*
 
 ## Let your agent fix it
 
@@ -90,6 +122,9 @@ The best ones belong in the box. [Send them in](CONTRIBUTING.md).
 ## Options
 
 ```
+--crawl 10            follow links and visit up to 10 pages
+--click <css>         click this first (repeatable)
+--fast                only find problems, no breaking points or tested fixes
 --only klaus,kim      invite only these visitors
 --skip dan            leave these out
 --viewport 1440x900   one screen size for everybody
@@ -103,18 +138,18 @@ The best ones belong in the box. [Send them in](CONTRIBUTING.md).
 
 ## How it decides
 
-Your untouched page is measured first. Then each visitor changes one thing (copy, text size, screen, network) and the page is measured again. Only **new** problems count, so a design choice is not reported ten times. The checks are geometry and pixels, not a model's opinion: text against the box that holds it, text against text, focus screenshots with and without focus. The same page gives the same answer.
+Your untouched page is measured first. Then each visitor changes one thing (copy, text size, screen, network) and the page is measured again. Only **new** problems count, so a design choice is not reported ten times. The checks are geometry and pixels, not a model's opinion: text against the box that holds it, text against text, focus screenshots with and without focus. A finding also has to be painted on the screen: text in a closed menu is not a problem. The same page gives the same answer.
 
 Text with `text-overflow: ellipsis`, line clamps and scroll areas is treated as deliberate.
 
 ## What it does not do
 
-- It looks at **one page in the state it loads in**. It presses Tab, but never clicks, so menus and dialogs stay closed. Give it more URLs one at a time.
+- It sees a page **in the state it loads in**. It presses Tab, but clicks only what you name with `--click`.
 - The translated copy is **filler of a realistic length**, not a translation. It tests space and letters, not wording.
 - Nora and Sam need a page that loads **JSON in the browser**. On server-rendered pages they are reported as not tested, never as passed.
 - It does not look inside canvas, iframes or shadow DOM.
 - It is not an accessibility audit. "Everybody stayed" means these ten checks passed, nothing more.
-- It loads your page about a dozen times. Point it at a dev server rather than at someone else's site.
+- It loads your page a few dozen times (about a dozen with `--fast`). Point it at a dev server rather than at someone else's site.
 
 ## Requirements
 

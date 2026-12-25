@@ -6,7 +6,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, toHtml, toMarkdown } from '../src/index.js';
+import { run, toHtml, toMarkdown, findPages } from '../src/index.js';
 import { KINDS, COMPLAINTS } from '../src/issues.js';
 import { serveDemo } from '../demo/server.js';
 
@@ -136,4 +136,43 @@ test('command line: files and exit codes', async () => {
   await writeFile(join(cwd, 'worstuser.config.js'), 'export default { personas: [{ id: "zed", name: "Zed", trait: "config", mutate: () => {} }] }');
   await writeFile(join(cwd, 'package.json'), '{"type":"module"}');
   assert.match((await cli('demo', '--only', 'zed', '--no-gif')).out, /Zed/);
+});
+test('closed menus and popups are not overlaps', async () => {
+  const menu = '<div style="position:relative;width:0;height:0;overflow:hidden"><p style="position:absolute;width:300px;margin:0">Hidden menu entry</p></div><p style="margin:0">Visible paragraph here</p>';
+  assert.equal((await visit('klaus', menu)).mood, 'happy');
+  const popup = '<p style="margin:0">Visible paragraph here</p><div style="position:absolute;top:18px;left:20px;background:#fff;border:1px solid">A panel on top of it</div>';
+  assert.ok(!(await visit('klaus', popup)).kinds.includes('overlap'));
+});
+test('breaking points are measured', async () => {
+  const rose = await visit('rose', '<div style="height:60px;width:300px;border:1px solid">Rent went out on the first and four people still need to settle up.</div>');
+  assert.match(rose.limit.text, /until text is at 1\d\d%/);
+  const pete = await visit('pete', '<div style="width:330px;background:#ddd">Wide</div>');
+  assert.match(pete.limit.text, /Holds down to 3[45]\d px/);
+  const klaus = await visit('klaus', '<div style="width:120px;overflow:hidden;white-space:nowrap">Maya Cole</div>');
+  assert.ok(klaus.issues[0].room.fits > 8 && klaus.issues[0].room.fits < 25);
+});
+test('a proven fix solves it and leaves the page alone', async () => {
+  const v = await visit('klaus', '<button style="width:110px;height:36px;white-space:nowrap">Save</button>');
+  assert.match(v.issues[0].proof.css, /min-width/);
+  assert.equal(v.result.patch.stayed, 1);
+  assert.ok(v.result.patch.change < 0.001);
+  const again = await run(v.result.url, { only: ['klaus'], explore: false, patch: v.result.patch.css });
+  assert.equal(again.summary.stayed, 1);
+  assert.equal((await visit('klaus', '<button style="width:110px;white-space:nowrap">Save</button>', { explore: false })).result.patch, null);
+});
+test('visitors who need different things from one element get one answer', async () => {
+  const demo = await serveDemo('broken');
+  try {
+    const r = await run(demo.url, { only: ['klaus', 'rose'] });
+    assert.deepEqual([r.patch.stayed, r.patch.lost.length], [2, 0], r.patch.css);
+  } finally { await demo.close(); }
+});
+test('click opens a dialog before testing', async () => {
+  const html = '<button id="b" onclick="d.hidden=false">Open</button><div id="d" hidden style="width:120px;overflow:hidden;white-space:nowrap">Maya Cole</div>';
+  assert.equal((await visit('klaus', html)).mood, 'happy');
+  assert.deepEqual((await visit('klaus', html, { click: ['#b'] })).kinds, ['clipped']);
+});
+test('crawl stays on the site, skips logout, files and look-alikes', async () => {
+  for (const p of ['/c', '/c/a', '/c/post/1', '/c/post/2']) routes[p] = { body: `<a href="/c/a">A</a><a href="/logout">Log out</a><a href="/c/x.pdf">PDF</a><a href="https://example.com/">Out</a><a href="/c/post/1">1</a><a href="/c/post/2">2</a>` };
+  assert.deepEqual((await findPages(base + '/c', 10)).map((u) => new URL(u).pathname), ['/c', '/c/a', '/c/post/1']);
 });

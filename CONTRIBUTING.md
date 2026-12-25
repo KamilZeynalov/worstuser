@@ -16,4 +16,6 @@ You need Node 20 or newer and Chrome or Edge.
 
 The joke is always on the page, never on the visitor.
 
+**A fix must prove itself.** New candidates go into `src/fix.js`. They are only ever suggested after passing on the live page, so be bold with ideas and strict with the checks.
+
 **False alarms are bugs.** A check that cries wolf gets a tool uninstalled. If a finding is wrong, send the smallest HTML that shows it.

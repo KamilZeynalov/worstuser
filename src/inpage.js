@@ -65,16 +65,21 @@ export function mutateText({ dict, pool, names, factor, lang, dir }) {
 }
 
 /** Text at 200%, tapering off for headlines the way phones do it. */
-export function scaleText() {
+export function scaleText(amount = 1) {
+  if (window.__wuPlan) for (const [el, size, ratio] of window.__wuPlan) { el.style.setProperty('font-size', size + 'px', 'important'); if (ratio) el.style.setProperty('line-height', String(ratio), 'important'); }
   const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
   const els = [...document.body.querySelectorAll('*')].filter((el) => !el.closest('svg') && (own(el) || el.matches('input,select,textarea')));
+  const first = !window.__wuPlan;
+  const originals = [];
   const plan = els.map((el) => {
     const cs = getComputedStyle(el);
     const px = parseFloat(cs.fontSize);
-    const f = px <= 18 ? 2 : px >= 48 ? 1.15 : 2 - ((px - 18) / 30) * 0.85;
+    const f = 1 + ((px <= 18 ? 2 : px >= 48 ? 1.15 : 2 - ((px - 18) / 30) * 0.85) - 1) * amount;
     const lh = parseFloat(cs.lineHeight);
+    originals.push([el, px, lh ? lh / px : 0]);
     return [el, px * f, lh ? lh / px : 0];
   });
+  if (first) window.__wuPlan = originals;
   for (const [el, size, ratio] of plan) {
     el.style.setProperty('font-size', size + 'px', 'important');
     if (ratio) el.style.setProperty('line-height', String(ratio), 'important');
@@ -83,7 +88,11 @@ export function scaleText() {
 }
 
 /** Every figure on the page grows to what it looks like on a very good day. */
-export function inflateNumbers() {
+export function inflateNumbers(digits = 7) {
+  const old = window.__wuNumbers;
+  if (old) for (const [n, v] of old) n.nodeValue = v;
+  window.__wuNumbers = [];
+  const figure = { 3: '128', 4: '1,284', 5: '12,849', 6: '128,490', 7: '1,284,903' }[digits];
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -95,7 +104,8 @@ export function inflateNumbers() {
     const m = s.match(/^([+\-−]?\s?)([$€£₼₺¥₹]\s?)?(\d[\d.,\s]*)([kKmMbB%]?)(\s?[$€£₼₺¥₹])?(\s*(?:\/|per\b)?\s*[\p{L}]{0,12})$/u);
     if (!m) continue;
     const money = m[2] || m[5];
-    const big = money ? '1,284,903.47' : m[4] === '%' ? '1,284%' : '1,284,903';
+    const big = money ? figure + '.47' : m[4] === '%' ? figure.slice(0, 5) + '%' : figure;
+    window.__wuNumbers.push([n, n.nodeValue]);
     n.nodeValue = n.nodeValue.replace(s, m[1] + (m[2] || '') + big + (m[5] || '') + (m[6] || ''));
     changed++;
   }
@@ -141,6 +151,24 @@ export function detect() {
     if (s.display === 'inline') return false;
     return alpha(s.backgroundColor) > 0.03 || s.backgroundImage !== 'none' || s.boxShadow !== 'none' ||
       (parseFloat(s.borderLeftWidth) > 0 && parseFloat(s.borderRightWidth) > 0 && alpha(s.borderLeftColor) > 0.03);
+  };
+
+  // Is this element really painted at this point (page coordinates)? Geometry alone also finds
+  // text in closed menus and behind panels. null means the point is off screen, so nobody can tell.
+  const opaque = (e) => alpha(css(e).backgroundColor) > 0.9 || css(e).backgroundImage !== 'none' || e.matches('img,video,canvas');
+  const layers = (x, y) => {
+    if (x < 1 || x > vw - 1) return null;
+    scrollTo({ left: sx, top: Math.max(0, y - innerHeight / 2), behavior: 'instant' });
+    const at = y - scrollY;
+    const list = at < 0 || at > innerHeight ? null : document.elementsFromPoint(x, at);
+    scrollTo({ left: sx, top: sy, behavior: 'instant' });
+    return list;
+  };
+  const painted = (el, x, y) => {
+    const list = layers(x, y);
+    if (!list) return null;
+    for (const e of list) { if (e === el || el.contains(e)) return true; if (opaque(e) && !e.contains(el)) return false; }
+    return false;
   };
 
   const issues = new Map();
@@ -198,6 +226,24 @@ export function detect() {
     if (!found && !done && pageHidden && !scrollX_ && (t.right > vw + 2 || t.left < -2) && t.left < vw * 2 && t.right > -vw) {
       found = ['clipped', el, { axis: 'x', by: Math.round(Math.max(t.right - vw, -t.left)), screen: true }];
     }
+    if (found?.[0] === 'spill') {
+      // Look at the part that sticks out. If nothing is painted there, nobody sees a problem.
+      const b = box(found[1]), side = found[2].axis === 'x';
+      const out = side ? rs.find((r) => r.right > b.right + 2 || r.left < b.left - 2) : rs.find((r) => r.bottom > b.bottom + 2 || r.top < b.top - 2);
+      if (out) {
+        const x = side ? (out.right > b.right ? (Math.max(out.left, b.right) + out.right) / 2 : (out.left + Math.min(out.right, b.left)) / 2) : Math.min(out.left + 6, (out.left + out.right) / 2);
+        const inside = side ? (out.right > b.right ? b.right - 3 : b.left + 3) : x;
+        const y = (out.top + out.bottom) / 2 + sy;
+        const seen = painted(el, x + sx, y);
+        if (seen === false) {
+          // Hidden outside but visible inside means it is cut off, which is just as bad.
+          // (Buttons do not answer for text outside them, so without a clipping parent it is still a spill.)
+          const cut = side ? (x > clip.right || x < clip.left) : (out.bottom > clip.bottom || out.top < clip.top);
+          if (!painted(el, inside + sx, side ? y : box(found[1]).top + 3 + sy)) found = null;
+          else if (cut) found[0] = 'clipped';
+        }
+      }
+    }
     texts.push(node.nodeValue.replace(/\s+/g, ' ').trim());
     if (found) add(found[0], 'error', found[1], node.nodeValue, box(found[1]), found[2]);
     if (!pinned) for (const r of rs) {
@@ -209,16 +255,16 @@ export function detect() {
     // --- text that relied on a background picture which never arrived ---
     if (window.__worstuserNoImages) {
       const fg = css(el).color;
-      for (let a = el, sawPicture = false; a; a = a.parentElement) {
+      for (let a = el, sawPicture = null; a; a = a.parentElement) {
         const s = css(a);
-        if (/url\(/.test(s.backgroundImage)) sawPicture = true;
+        if (/url\(/.test(s.backgroundImage)) sawPicture ||= a;
         const solid = alpha(s.backgroundColor) > 0.6 ? s.backgroundColor : a === document.documentElement ? 'rgb(255,255,255)' : null;
         if (/gradient/.test(s.backgroundImage)) break;
         if (solid) {
           if (sawPicture && /^rgb/.test(fg)) {
             const [a1, b1] = [lum(fg), lum(solid)].sort((p, q) => q - p);
             const ratio = (a1 + 0.05) / (b1 + 0.05);
-            if (ratio < 2) add('unreadable', 'error', el, node.nodeValue, box(el), { ratio: +ratio.toFixed(1) });
+            if (ratio < (window.__wuStrict || 2)) add('unreadable', 'error', el, node.nodeValue, box(el), { ratio: +ratio.toFixed(1), holder: selector(sawPicture) });
           }
           break;
         }
@@ -236,7 +282,15 @@ export function detect() {
       const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       if (w > 4 && h > Math.min(a.bottom - a.top, b.bottom - b.top) * 0.3) {
+        const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2 + sx, y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2 + sy;
         overlaps++;
+        const list = layers(x, y);
+        if (list) {
+          // Both must be painted here, with nothing solid between them (that would be a popup).
+          const ia = list.findIndex((e) => e === a.el || a.el.contains(e)), ib = list.findIndex((e) => e === b.el || b.el.contains(e));
+          if (ia < 0 || ib < 0) continue;
+          if (list.slice(0, Math.max(ia, ib)).some((e) => opaque(e) && !e.contains(list[Math.max(ia, ib)]))) continue;
+        }
         const u = { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) };
         add('overlap', 'error', b.el, a.text.trim().slice(0, 40) + ' × ' + b.text.trim().slice(0, 40), u, { other: selector(a.el) });
       }

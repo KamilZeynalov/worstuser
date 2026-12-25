@@ -5,7 +5,7 @@
 **Your UI looks great. Now meet your worst user.**
 (Mənası: "Dizaynın əladır. İndi ən pis istifadəçinlə tanış ol.")
 
-Saytını on çətin istifadəçi kimi açır, nəyin sındığını tapır və əvvəl/sonra göstərir. Hesab, API açarı və ödəniş lazım deyil. Heç yerə məlumat göndərmir.
+Saytını on çətin istifadəçi kimi açır, nəyin sındığını tapır, harada sındığını ölçür və səhifəndə artıq sınanmış CSS həlli verir. Hesab, API açarı və ödəniş lazım deyil. Heç yerə məlumat göndərmir.
 
 ## Nə lazımdır
 
@@ -32,7 +32,15 @@ npx github:KamilZeynalov/worstuser localhost:3000 --open
 
 Port fərqlidirsə, onu yaz (Vite adətən `localhost:5173`). Canlı saytın ünvanı da olar. Yalnız öz saytlarını yoxla.
 
-Hər dəfə bir səhifə yoxlanır. Başqa səhifə üçün tam ünvanını yaz: `localhost:3000/checkout`.
+Bütün saytı yoxlamaq üçün (ən çox 20 səhifə):
+
+```bash
+npx github:KamilZeynalov/worstuser localhost:3000 --crawl 20 --open
+```
+
+Nəticədə bir xəritə çıxır: sətirlər səhifələr, sütunlar ziyarətçilərdir. Səhifənin adına klikləyəndə tam hesabatı açılır.
+
+Menyunun və ya pəncərənin içini yoxlamaq üçün: `--click "#menyu"`. Tez nəticə üçün: `--fast`.
 
 ## 3. Nəticəni oxu
 
@@ -46,8 +54,11 @@ Hər dəfə bir səhifə yoxlanır. Başqa səhifə üçün tam ünvanını yaz:
 `worstuser-report` qovluğunda:
 
 - `index.html`: hesabat. Şəklin üstündə sürüşdür, öz versiyanla müqayisə et.
+- `patch.css`: sınanmış düzəlişlər. Alət hər birini səhifədə özü yoxlayıb: problem gedir, normal görünüş dəyişmir.
 - `fixes.md`: AI üçün düzəliş siyahısı.
 - `worstuser.gif`: paylaşmaq üçün.
+
+**Sınma nöqtəsi** səhifənin nə qədər dözdüyünü göstərir: "Holds until text is at 150%" (Mənası: "yazı 150% olana qədər dözür"), "Holds down to 365 px" (Mənası: "365 px ekrana qədər dözür").
 
 ## 4. AI-yə düzəltdir
 

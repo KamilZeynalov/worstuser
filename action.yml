@@ -21,7 +21,7 @@ runs:
         [ "$WU_FAIL" = "true" ] && CI_FLAG=--ci || CI_FLAG=
         code=0
         node "$GITHUB_ACTION_PATH/bin/worstuser.js" "$WU_URL" --out worstuser-report $CI_FLAG $WU_ARGS || code=$?
-        [ -f worstuser-report/fixes.md ] && cat worstuser-report/fixes.md >> "$GITHUB_STEP_SUMMARY"
+        [ -f worstuser-report/fixes.md ] && head -c 900000 worstuser-report/fixes.md >> "$GITHUB_STEP_SUMMARY"
         exit $code
     - if: always()
       uses: actions/upload-artifact@v4

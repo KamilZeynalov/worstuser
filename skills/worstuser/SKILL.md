@@ -15,7 +15,7 @@ Start the app (dev server or preview build), then:
 npx --yes worstuser http://localhost:3000 --out .worstuser
 ```
 
-Add `.worstuser/` to `.gitignore`. For one screen of a larger app pass its full URL. Behind a login, pass `--storage-state <file>` with a saved Playwright login. If the app renders late, add `--wait-for "<css selector>"`.
+Add `.worstuser/` to `.gitignore`. For one screen of a larger app pass its full URL. Behind a login, pass `--storage-state <file>` with a saved Playwright login. If the app renders late, add `--wait-for "<css selector>"`. For a whole site add `--crawl 20`; for a menu or dialog, `--click "<css selector>"`.
 
 Exit code 2 means it could not run (server down, no browser). Fix that first; it says nothing about the page.
 
@@ -24,6 +24,10 @@ Exit code 2 means it could not run (server down, no browser). Fix that first; it
 It lists each finding with a selector, what was seen and a starting point. Quoted copy is test data, so search the code by selector or component, not by the quote.
 
 Look at the page yourself when a finding is unclear: `result.json` has the coordinates, `index.html` has before and after.
+
+Some findings carry CSS that was **tested on the live page**: it removes the problem and leaves the normal look alone. `patch.css` has all of them together. Treat it as proof of what works, not as code to ship: put the same idea into the real component or utility classes, without `!important` and without generated selectors.
+
+"Breaking point" tells you how far off the page is. Room for 14 characters is a different job from room for 40.
 
 ## 3. Fix causes
 
@@ -35,7 +39,7 @@ Look at the page yourself when a finding is unclear: `result.json` has the coord
 
 ## 4. Check again
 
-Re-run only who complained: `npx worstuser <url> --out .worstuser --only klaus,rose`. When they stay, run everybody once more, because a fix for one can break another.
+Re-run only who complained: `npx worstuser <url> --out .worstuser --only klaus,rose --fast`. When they stay, run everybody once more, because a fix for one can break another.
 
 ## 5. Report
 

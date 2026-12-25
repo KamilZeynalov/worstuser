@@ -36,7 +36,8 @@ export async function toGif(r, { limit = 6 } = {}) {
       [`<div class="f">${panel(v, 'happy')}${screen(v, v.before, false)}</div>`, 900],
       [`<div class="f">${panel(v, v.mood, !!v.says)}${screen(v, v.after, true)}</div>`, 2300],
     ]),
-    [`<div class="f big">${row()}<h1>${esc(headline(r.summary))}</h1><p>${r.summary.problems} ${r.summary.problems === 1 ? 'problem' : 'problems'} found.</p><p class="cmd">npx worstuser localhost:3000</p></div>`, 2800],
+    ...(r.patch?.back.length ? [[`<div class="f big">${row()}<h1>${esc(headline(r.summary))}</h1><p>${r.summary.problems} ${r.summary.problems === 1 ? 'problem' : 'problems'} found.</p></div>`, 1900]] : []),
+    [`<div class="f big">${r.patch?.back.length ? `<div class="row">${guests.slice(0, 10).map((v) => avatar(v.id, r.patch.back.includes(v.name) ? 'happy' : v.mood, 78)).join('')}</div><h1>${r.patch.back.length} come back.</h1><p>With a CSS patch, tested on the page.</p>` : `${row()}<h1>${esc(headline(r.summary))}</h1><p>${r.summary.problems} ${r.summary.problems === 1 ? 'problem' : 'problems'} found.</p>`}<p class="cmd">npx worstuser localhost:3000</p></div>`, 2800],
   ];
   const browser = await launch();
   try {

@@ -2,6 +2,8 @@ import { chromium } from 'playwright-core';
 import { PNG } from 'pngjs';
 import { mutateText, scaleText, inflateNumbers, detect } from './inpage.js';
 import { personas as builtIn } from './personas.js';
+import { proveFixes, rulesOf, settle, changeFrom, toCss } from './fix.js';
+import { breakingPoint, room } from './limits.js';
 import { describe, COMPLAINTS } from './issues.js';
 
 const FREEZE = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';
@@ -51,6 +53,8 @@ async function open(browser, url, viewport, opts, persona = {}) {
   if (res && res.status() >= 400) throw new Error(`${url} answered with ${res.status()}`);
   await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
   if (opts.waitFor) await page.waitForSelector(opts.waitFor).catch(() => {});
+  for (const css of opts.click) { await page.click(css); await page.waitForTimeout(400); }
+  if (opts.patch) await page.addStyleTag({ content: opts.patch }).catch(() => {});
   await page.addStyleTag({ content: FREEZE }).catch(() => {});
   // Walk down once so lazy content and scroll-reveals have happened.
   await page.evaluate(async () => {
@@ -247,8 +251,8 @@ async function visit(browser, url, persona, viewport, base, opts) {
       .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1) || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.rect.y - b.rect.y);
     // The same mistake on every row of a list is one problem.
     const merged = [];
-    const pageWide = ['font', 'no-focus', 'unreadable', 'endless-loading'];
-    const pattern = (i) => i.kind + (pageWide.includes(i.kind) ? '' : '|' + i.selector.replace(/:nth-of-type\(\d+\)/g, ''));
+    const pageWide = ['font', 'no-focus', 'endless-loading'];
+    const pattern = (i) => i.kind + (i.detail.holder ? '|' + i.detail.holder : pageWide.includes(i.kind) ? '' : '|' + i.selector.replace(/:nth-of-type\(\d+\)/g, ''));
     for (const i of issues) {
       const twin = merged.find((m) => pattern(m) === pattern(i));
       if (twin) { twin.count++; (twin.also ||= []).push(i.selector); (twin.more ||= []).push(i.rect); } else merged.push(i);
@@ -275,7 +279,30 @@ async function visit(browser, url, persona, viewport, base, opts) {
     }, { s: anchor.selector, off: anchor.rect.y - after.y, d: after.y }));
     const before = await base.lock(() => shot(base.page, base.viewport, beforeY));
 
-    return { id: persona.id, name: persona.name, trait: persona.trait, says: mood === 'happy' ? persona.happy : mood === 'skipped' ? '' : persona.angry?.[merged[0].kind] || COMPLAINTS[merged[0].kind], mood, skipped, viewport, issues: merged.map(describe), before, after, ms: Date.now() - t0 };
+    // The pictures are taken; from here on the page may be bent to learn more about it.
+    let limit = null;
+    if (!skipped && opts.explore) {
+      try {
+        const known = new Set(base.found.issues.map((i) => i.kind + '|' + i.selector));
+        if (!persona.keyboard) await proveFixes(page, base, merged, viewport);
+        if (persona.text) for (const i of merged.filter((i) => ['clipped', 'spill'].includes(i.kind) && i.detail.axis === 'x').slice(0, 4)) i.room = await room(page, i);
+        limit = await breakingPoint(page, persona, viewport, base.viewport, known, merged.some((i) => ['clipped', 'spill', 'overlap', 'sideways'].includes(i.kind)));
+        if (persona.keyboard && merged.some((i) => i.kind === 'no-focus')) {
+          // Text colour first; if it vanishes somewhere, a two-tone ring that shows on any background.
+          for (const declarations of [{ outline: '3px solid', 'outline-offset': '2px' }, { outline: '2px solid #fff', 'outline-offset': '0', 'box-shadow': '0 0 0 5px #16172b' }]) {
+            const rules = [{ media: '', selector: ':focus-visible', declarations }];
+            const css = toCss(rules);
+            const second = await open(browser, url, viewport, { ...opts, patch: css });
+            try {
+              const again = await walkWithTab(second.page);
+              if (again.stops && !again.lost.length) { merged.find((i) => i.kind === 'no-focus').proof = { rules, css, change: 0 }; break; }
+            } finally { await second.context.close(); }
+          }
+        }
+      } catch { /* extras must never cost you the finding itself */ }
+    }
+
+    return { id: persona.id, name: persona.name, trait: persona.trait, says: mood === 'happy' ? persona.happy : mood === 'skipped' ? '' : persona.angry?.[merged[0].kind] || COMPLAINTS[merged[0].kind], mood, skipped, viewport, issues: merged.map(describe), limit, before, after, ms: Date.now() - t0 };
   } finally { await v.context.close(); }
 }
 
@@ -284,12 +311,12 @@ async function visit(browser, url, persona, viewport, base, opts) {
  * @returns {{url, title, date, visitors, already, summary}}
  */
 export async function run(url, options = {}) {
-  const opts = { timeout: 30000, concurrency: 3, ignore: [], only: null, skip: [], viewport: null, extra: [], onVisitor: () => {}, ...options };
+  const opts = { timeout: 30000, concurrency: 3, ignore: [], only: null, skip: [], click: [], explore: true, patch: '', viewport: null, extra: [], onVisitor: () => {}, ...options };
   const crowd = [...builtIn, ...opts.extra].filter((p) => (!opts.only || opts.only.includes(p.id)) && !opts.skip.includes(p.id));
   if (!crowd.length) throw new Error('Nobody was invited. Check --only and --skip.');
-  const browser = await launch();
+  const browser = opts.browser || await launch();
+  const bases = new Map();
   try {
-    const bases = new Map();
     const baseFor = (vp) => {
       const key = vp.width + 'x' + vp.height;
       if (!bases.has(key)) bases.set(key, (async () => {
@@ -323,11 +350,27 @@ export async function run(url, options = {}) {
       const old = already.find((a) => a.kind === i.kind && a.selector === i.selector);
       if (old) old.at.push(key); else already.push({ ...describe(i), at: [key] });
     }
+    // Put all proven fixes on the page at once and invite everybody again.
+    let patch = null;
+    if (opts.explore && visitors.some((v) => v.issues.some((i) => i.proof))) {
+      const invite = (css, only = opts.only) => run(url, { ...opts, only, explore: false, patch: css, onVisitor: () => {}, browser });
+      // Two visitors may need different things from the same element. Try what suits both.
+      const rules = await settle(rulesOf(visitors), async (rules, names) => (await invite(toCss(rules), visitors.filter((v) => names.includes(v.name)).map((v) => v.id))).summary.stayed);
+      const css = toCss(rules);
+      const again = await invite(css);
+      const mood = Object.fromEntries(again.visitors.map((v) => [v.id, v.mood]));
+      let change = 0;
+      for (const b of bases.values()) change = Math.max(change, await changeFrom(await b, css));
+      patch = { css, change, stayed: again.summary.stayed, came: again.summary.came, back: visitors.filter((v) => v.mood === 'left' && mood[v.id] !== 'left').map((v) => v.name), lost: visitors.filter((v) => v.mood !== 'left' && mood[v.id] === 'left').map((v) => v.name) };
+    }
     const count = (m) => visitors.filter((v) => v.mood === m).length;
     const came = visitors.length - count('skipped');
     return {
-      url, title, date: new Date().toISOString(), visitors, already,
+      url, title, date: new Date().toISOString(), visitors, already, patch,
       summary: { came, stayed: came - count('left'), left: count('left'), annoyed: count('annoyed'), skipped: count('skipped'), problems: visitors.reduce((n, v) => n + v.issues.length, 0) },
     };
-  } finally { await browser.close(); }
+  } finally {
+    if (opts.browser) for (const b of bases.values()) await b.then((x) => x.context.close()).catch(() => {});
+    else await browser.close();
+  }
 }

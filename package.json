@@ -20,7 +20,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/*.test.js",
+    "test": "node --test",
     "demo": "node bin/worstuser.js demo",
     "docs": "node scripts/build-docs.js"
   },

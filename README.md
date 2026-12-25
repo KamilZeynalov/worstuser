@@ -3,8 +3,10 @@
 **Your UI looks great. Now meet your worst user.** · [Azərbaycanca](README.az.md)
 
 ```bash
-npx worstuser localhost:3000
+npx github:KamilZeynalov/worstuser localhost:3000
 ```
+
+> The npm package is on its way. Until it is there, write `npx github:KamilZeynalov/worstuser` wherever this page says `npx worstuser`.
 
 ![Visitors open a nice looking app one by one. A long German name is cut off, Azerbaijani letters fall out of the font, large text spills out of its boxes, an empty list says nothing. At the end everybody has left, and a tested CSS patch brings seven of them back.](assets/worstuser.gif)
 
@@ -12,9 +14,7 @@ Every screenshot has Maya Cole, $42.10 and four tidy rows. Then real people arri
 
 No account, no API key, no config. It runs on your machine with the Chrome or Edge you already have, and sends nothing anywhere.
 
-[**Play with it in your browser**](https://kamilzeynalov.github.io/worstuser/play/), nothing to install · [see a full report](https://kamilzeynalov.github.io/worstuser/) · [the same app after fixing it](https://kamilzeynalov.github.io/worstuser/fixed/) · or try it now: `npx worstuser demo --open`
-
-Straight from this repository, without npm: `npx github:KamilZeynalov/worstuser demo --open`
+[**Play with it in your browser**](https://kamilzeynalov.github.io/worstuser/play/), nothing to install · [see a full report](https://kamilzeynalov.github.io/worstuser/) · [the same app after fixing it](https://kamilzeynalov.github.io/worstuser/fixed/) · or try it now: `npx github:KamilZeynalov/worstuser demo --open`
 
 ## Who is coming
 

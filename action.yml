@@ -32,7 +32,7 @@ runs:
         PR: ${{ github.event.pull_request.number }}
       run: bash "$GITHUB_ACTION_PATH/scripts/comment.sh" worstuser-report/comment.md
     - if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v5
       with: { name: worstuser-report, path: worstuser-report, if-no-files-found: ignore }
     - if: always()
       shell: bash

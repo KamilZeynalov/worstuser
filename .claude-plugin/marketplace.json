@@ -1,5 +1,14 @@
 {
   "name": "worstuser",
-  "owner": { "name": "Kamil Zeynalov" },
-  "plugins": [{ "name": "worstuser", "source": "./", "description": "Send fourteen difficult visitors to your page and fix what breaks." }]
+  "description": "Difficult visitors for your UI: find what breaks, test the fix, and walk through a task as somebody else.",
+  "owner": {
+    "name": "Kamil Zeynalov"
+  },
+  "plugins": [
+    {
+      "name": "worstuser",
+      "source": "./",
+      "description": "Send fourteen difficult visitors to your page and fix what breaks."
+    }
+  ]
 }

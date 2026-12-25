@@ -45,7 +45,7 @@ ${v.issues.length ? `<ol class="issues">${v.issues.slice(0, 12).map((i, n) => is
 </section>`;
 };
 
-const CSS = `
+export const CSS = `
 :root{--bg:#f1f3fa;--card:#fff;--ink:#16172b;--sub:#565a76;--line:#d9dcea;--blue:#2b3bff;--on:#fff;--red:#d92d20;--amber:#8f5b00;--green:#0b7a53;--redbg:#fde5e2;--amberbg:#fdeecb;--greenbg:#d8f3e6;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#12132200;--bg:#121322;--card:#1c1e33;--ink:#f0f1fb;--sub:#a9adc9;--line:#33365200;--line:#333652;--blue:#96a0ff;--on:#121322;--red:#ff8a7e;--amber:#f5bd4f;--green:#5fd6a4;--redbg:#4a1f22;--amberbg:#43330f;--greenbg:#123c2e;color-scheme:dark}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -61,7 +61,7 @@ h1{font-size:clamp(52px,11vw,136px);line-height:.92;letter-spacing:-.05em;font-w
 button,.act a{font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 18px;cursor:pointer;text-decoration:none}
 .act a{background:none;color:var(--ink)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.crowd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:12px 10px;padding-bottom:48px}
+.crowd{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr));gap:12px 10px;padding-bottom:48px}
 .crowd a{color:inherit;text-decoration:none;font-size:15px;line-height:1.25}
 .crowd svg{width:100%;height:auto;display:block;border-radius:18px;margin-bottom:8px}
 .crowd .left svg{filter:saturate(.9)}
@@ -108,6 +108,7 @@ details{margin-top:6px}summary{cursor:pointer;font-weight:700;color:var(--blue)}
 .none{margin-top:20px;color:var(--sub)}.good{color:var(--green);font-weight:700}
 .foot{padding:16px 24px 64px;color:var(--sub);max-width:70ch}
 .before{padding:4px 4px 32px}.before h2{margin-bottom:6px}
+@media(min-width:900px){.crowd{grid-template-columns:repeat(7,minmax(0,1fr));gap:20px 16px}}
 @media(max-width:760px){.stage:not(.phone) .cmp i b{display:none}.stage:not(.phone) .cmp i{border-width:2px}}
 @media(max-width:600px){main,.head{padding-left:14px;padding-right:14px}.visit{padding:18px;border-radius:22px}.stage{padding:10px}.face svg{width:84px;height:84px}blockquote{font-size:22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

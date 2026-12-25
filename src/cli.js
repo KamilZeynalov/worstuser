@@ -10,10 +10,15 @@ import { toHtml, toSiteHtml, sinceText } from './report.js';
 import { findPages } from './crawl.js';
 import { toMarkdown } from './markdown.js';
 import { toGif } from './gif.js';
+import { toBadge, toComment } from './badge.js';
+import { walk, saveWalk } from './walk.js';
 
 const HELP = `
-  worstuser <url>            send ten difficult visitors to a page
+  worstuser <url>            send fourteen difficult visitors to a page
   worstuser demo [--fixed]   try it on the built-in demo app
+
+  worstuser walk <url> --as rose --do "click Buy now" --do "type Email = a@b.example"
+                             do a task as one visitor (steps: click, type, press, see)
 
   --crawl 10            follow links and visit up to 10 pages of the site
   --click <css>         click this first, to test an open menu or dialog (repeatable)
@@ -39,7 +44,7 @@ const HELP = `
 export async function main(argv) {
   const { values: o, positionals } = parseArgs({
     args: argv, allowPositionals: true,
-    options: { crawl: { type: 'string' }, click: { type: 'string', multiple: true }, fast: { type: 'boolean' }, only: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string', default: 'worstuser-report' }, viewport: { type: 'string' }, 'wait-for': { type: 'string' }, 'storage-state': { type: 'string' }, ignore: { type: 'string', multiple: true }, config: { type: 'string' }, ci: { type: 'boolean' }, json: { type: 'boolean' }, 'no-gif': { type: 'boolean' }, open: { type: 'boolean' }, list: { type: 'boolean' }, fixed: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } },
+    options: { as: { type: 'string' }, do: { type: 'string', multiple: true }, crawl: { type: 'string' }, click: { type: 'string', multiple: true }, fast: { type: 'boolean' }, only: { type: 'string' }, skip: { type: 'string' }, out: { type: 'string', default: 'worstuser-report' }, viewport: { type: 'string' }, 'wait-for': { type: 'string' }, 'storage-state': { type: 'string' }, ignore: { type: 'string', multiple: true }, config: { type: 'string' }, ci: { type: 'boolean' }, json: { type: 'boolean' }, 'no-gif': { type: 'boolean' }, open: { type: 'boolean' }, list: { type: 'boolean' }, fixed: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean', short: 'v' } },
   });
   const tty = process.stdout.isTTY && !process.env.NO_COLOR;
   const paint = (code) => (s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
@@ -61,10 +66,39 @@ export async function main(argv) {
   const size = o.viewport?.match(/^(\d{2,4})x(\d{2,4})$/);
   if (o.viewport && !size) throw new Error('--viewport looks like 1280x800');
 
+  const walking = positionals[0] === 'walk';
+  if (walking) positionals.shift();
+  if (walking && !positionals.length) throw new Error('walk needs a page: worstuser walk <url> --as rose --do "click Buy now"');
   let demo, url = positionals[0];
   if (url === 'demo') { const { serveDemo } = await import('../demo/server.js'); demo = await serveDemo(o.fixed ? 'fixed' : 'broken'); url = demo.url; }
   else if (/^\d+$/.test(url)) url = `http://localhost:${url}`;
   else if (!/^(https?|file):/.test(url)) url = (/^(localhost|127\.|\[::1\])/.test(url) ? 'http://' : 'https://') + url;
+
+  if (walking) {
+    const who = (list(o.as) || []).map((id) => [...personas, ...extra].find((p) => p.id === id) || id);
+    try {
+      if (!who.length || who.some((p) => typeof p === 'string')) throw new Error(`--as needs a visitor: ${everyone.join(', ')}`);
+      let stuck = 0;
+      const all = [];
+      for (const p of who) {
+        const dir = resolve(o.out === 'worstuser-report' ? 'worstuser-walk' : o.out, who.length > 1 ? p.id : '.');
+        const r = await walk(url, p, o.do || [], { storageState: o['storage-state'], waitFor: o['wait-for'], ...(size ? { viewport: { width: +size[1], height: +size[2] } } : {}) });
+        await saveWalk(r, dir);
+        all.push({ ...r, log: r.log.map(({ you, them, ...s }) => s) });
+        say(`\n  ${bold(p.name)} ${dim(p.trait)}\n`);
+        for (const [k, s] of r.log.entries()) {
+          say(`  ${s.ok ? green('✓') : red('✗')} ${s.step}${s.why ? red(`  ${s.why}`) : ''}  ${dim(`${k}-${p.id}.png`)}`);
+          for (const i of s.problems) say(dim(`      ${i.title}: ${i.selector}${i.count > 1 ? ` ×${i.count}` : ''}`));
+        }
+        say(`\n  ${r.stuck ? bold(`Stuck. "${r.stuck.step}" works for you and not for ${p.name}.`) : bold('Got to the end.')}\n  Pictures and notes: ${dir}`);
+        if (r.stuck) stuck++;
+      }
+      if (o.json) console.log(JSON.stringify(all, null, 2));
+      else say(`\n  On the page now:\n${all[0].names.split('\n').map((l) => '    ' + l).join('\n')}\n`);
+      if (stuck) process.exitCode = 1;
+    } catch (e) { if (e.names) console.error(`\n${e.names}`); throw e; } finally { await demo?.close(); }
+    return;
+  }
 
   const pages = o.crawl === undefined ? 1 : +o.crawl;
   if (!Number.isInteger(pages) || pages < 1 || pages > 200) { await demo?.close(); throw new Error('--crawl takes a number of pages, 1 to 200'); }
@@ -89,6 +123,8 @@ export async function main(argv) {
     await writeFile(join(dir, 'fixes.md'), toMarkdown(result));
     await writeFile(join(dir, 'patch.css'), result.patch ? result.patch.css + '\n' : '/* No tested CSS fix this time. */\n');
     await writeFile(join(dir, 'result.json'), JSON.stringify(slim(result), null, 2));
+    await writeFile(join(dir, 'badge.svg'), toBadge(result.summary));
+    await writeFile(join(dir, 'comment.md'), toComment(result, process.env.WORSTUSER_REPORT_URL));
   };
   const share = async (result) => {
     if (o['no-gif'] || !result.summary.came) return false;

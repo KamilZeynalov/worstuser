@@ -1,4 +1,4 @@
-// Ten small portraits, drawn as SVG so reports need no image files.
+// Small portraits, drawn as SVG so reports need no image files.
 const INK = '#1a1b30';
 const eyes = (m, y = 64) => m === 'skipped'
   ? `<path d="M41 ${y}q5 4 10 0M69 ${y}q5 4 10 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
@@ -28,6 +28,10 @@ const people = {
   sam: { bg: '#c3cbe0', draw: (m) => `<path d="M16 124c0-26 6-32 8-50c2-34 14-56 36-56s34 22 36 56c2 18 8 24 8 50z" fill="#4a5bd4"/><rect x="34" y="34" width="52" height="66" rx="26" fill="#2f3c9c"/><rect x="37" y="42" width="46" height="56" rx="22" fill="#8a5a3c"/>` + eyes(m, 66) + brows(m, 56) + mouth(m, 84) + `<path d="M52 102v18M68 102v18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` },
   kim: { bg: '#ff9d7a', draw: (m) => `<rect x="22" y="22" width="76" height="68" rx="26" fill="#1d1e30"/>` + body('#f7f4ff') + head('#f2c9a1') + `<path d="M31 58V44c4-12 14-16 29-16s25 4 29 16v14c-4-3-6-6-7-10H38c-1 4-3 7-7 10z" fill="#1d1e30"/>` + eyes(m) + brows(m) + mouth(m) +
     `<rect x="70" y="96" width="42" height="24" rx="6" fill="#2b3bff"/><rect x="73" y="97" width="36" height="18" rx="4" fill="#5563ff"/><path d="M80 106h18m-6-5l6 5l-6 5M102 101v10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+  iris: { bg: '#d9d9de', draw: (m) => `<path d="M26 88c-8-46 8-70 34-70s42 24 34 70c-8-4-10-10-10-20H36c0 10-2 16-10 20z" fill="#3a3a44"/>` + body('#77777f') + head('#d2d2d6') + `<path d="M31 56c4-14 16-20 40-22c10 4 16 12 18 22c-10-2-16-6-20-12c-8 8-22 12-38 12z" fill="#3a3a44"/>` + eyes(m) + brows(m) + mouth(m) + `<path d="M34 112h52" stroke="#fff" stroke-width="5" stroke-dasharray="9 5"/>` },
+  sofia: { bg: '#a8e0e8', draw: (m) => `<circle cx="30" cy="38" r="16" fill="#4b2c20"/><circle cx="90" cy="38" r="16" fill="#4b2c20"/>` + body('#e0578a') + head('#c68863') + `<path d="M31 58c0-20 12-28 29-28s29 8 29 28c-6-8-16-14-29-14s-23 6-29 14z" fill="#4b2c20"/>` + eyes(m) + brows(m) + mouth(m) + `<circle cx="98" cy="100" r="13" fill="#fff"/><path d="M98 92v8l6 4" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>` },
+  noah: { bg: '#3b3f8f', draw: (m) => `<path d="M98 12a13 13 0 1 0 10 20a15 15 0 0 1-10-20z" fill="#ffe08a"/>` + body('#20224f') + head('#e8b78f') + `<path d="M30 58c-4-26 10-38 32-38c20 0 32 12 28 38l-5-8c-2-6-4-8-8-10l-8 6l-6-7l-8 7l-7-6c-6 3-10 8-13 10z" fill="#c9772c"/>` + eyes(m) + brows(m) + `<path d="M39 72q7 4 14 0M67 72q7 4 14 0" stroke="#a77755" stroke-width="3" fill="none" stroke-linecap="round"/>` + mouth(m, 86) },
+  tomas: { bg: '#ffa8d2', draw: (m) => body('#f4f0ff') + `<path d="M22 116l16-18M98 116L82 98" stroke="#2b3bff" stroke-width="6"/>` + head('#d99f73') + eyes(m) + brows(m) + `<path d="M18 44c6-6 20-8 42-8s36 2 42 8c-10 8-74 8-84 0z" fill="#e8c77c"/><path d="M32 40c0-20 8-28 28-28s28 8 28 28c-14-4-42-4-56 0z" fill="#f3d894"/><path d="M32 40c14-4 42-4 56 0v-7c-14-4-42-4-56 0z" fill="#e5392b"/>` + mouth(m) + `<rect x="44" y="103" width="32" height="18" rx="4" fill="${INK}"/><circle cx="60" cy="112" r="6" fill="#8fd6ff"/>` },
 };
 const guest = { bg: '#dfe3ee', draw: (m) => body('#59607a') + head('#d9b08f') + eyes(m) + brows(m) + mouth(m) };
 

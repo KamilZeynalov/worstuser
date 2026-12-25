@@ -4,7 +4,7 @@ import { mutateText, scaleText, inflateNumbers, detect } from './inpage.js';
 import { personas as builtIn } from './personas.js';
 import { proveFixes, rulesOf, settle, changeFrom, toCss } from './fix.js';
 import { breakingPoint, room } from './limits.js';
-import { describe, COMPLAINTS } from './issues.js';
+import { describe, COMPLAINTS, ORDER } from './issues.js';
 
 const FREEZE = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important;caret-color:transparent!important}';
 
@@ -19,8 +19,8 @@ export async function launch() {
   throw new Error('No browser found. Install Chrome or Edge, or run: npx playwright-core install chromium');
 }
 
-async function open(browser, url, viewport, opts, persona = {}) {
-  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', deviceScaleFactor: 1, storageState: opts.storageState, ignoreHTTPSErrors: true });
+export async function open(browser, url, viewport, opts, persona = {}) {
+  const context = await browser.newContext({ viewport, reducedMotion: 'reduce', colorScheme: persona.dark ? 'dark' : 'light', deviceScaleFactor: 1, storageState: opts.storageState, ignoreHTTPSErrors: true });
   const page = await context.newPage();
   page.setDefaultTimeout(opts.timeout);
   const errors = [];
@@ -49,11 +49,27 @@ async function open(browser, url, viewport, opts, persona = {}) {
     await page.addInitScript(() => { window.__worstuserNoImages = true; });
   }
 
-  const res = await page.goto(url, { waitUntil: 'load', timeout: opts.timeout });
+  let late = 0;
+  if (persona.slow) await page.route('**/*', async (r) => {
+    if (['image', 'font', 'fetch', 'xhr'].includes(r.request().resourceType())) { late++; await new Promise((ok) => setTimeout(ok, persona.slow)); }
+    return r.fallback().catch(() => {});
+  });
+
+  const res = await page.goto(url, { waitUntil: persona.slow ? 'domcontentloaded' : 'load', timeout: opts.timeout });
   if (res && res.status() >= 400) throw new Error(`${url} answered with ${res.status()}`);
+  if (persona.slow) {
+    // Remember where everything is while the slow things are still on their way.
+    await page.waitForTimeout(Math.min(500, persona.slow / 2));
+    await page.evaluate(() => {
+      window.__wuEarly = [...document.body.querySelectorAll('*')].filter((e) => !e.closest('svg,script,style') && ([...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) || e.matches('button,input,select')) && e.checkVisibility())
+        .map((e) => [e, e.getBoundingClientRect().top + scrollY]).filter(([, y]) => y < innerHeight);
+    });
+    await page.waitForLoadState('load', { timeout: opts.timeout });
+  }
   await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});
   if (opts.waitFor) await page.waitForSelector(opts.waitFor).catch(() => {});
-  for (const css of opts.click) { await page.click(css); await page.waitForTimeout(400); }
+  const click = async () => { for (const css of opts.click) { await page.click(css); await page.waitForTimeout(400); } };
+  if (!persona.text?.wrap) await click(); // a translator has already been over the page when people start to click
   if (opts.patch) await page.addStyleTag({ content: opts.patch }).catch(() => {});
   await page.addStyleTag({ content: FREEZE }).catch(() => {});
   // Walk down once so lazy content and scroll-reveals have happened.
@@ -64,7 +80,7 @@ async function open(browser, url, viewport, opts, persona = {}) {
     scrollTo(0, 0);
     await new Promise((r) => setTimeout(r, 150));
   });
-  return { context, page, errors, api: () => apiHits };
+  return { context, page, errors, click, api: () => apiHits, late: () => late };
 }
 
 /** Elements whose own web font lacks letters it is asked to draw. */
@@ -142,6 +158,13 @@ const locate = (page, selectorAttr) => page.evaluate((s) => {
   return { selector: path.join(' > '), label: el.localName + (el.id ? '#' + el.id : el.classList[0] ? '.' + el.classList[0] : ''), text: (el.innerText || el.value || el.getAttribute('aria-label') || el.placeholder || '').trim().slice(0, 80), rect: { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height } };
 }, selectorAttr);
 
+/** The visible screen. Playwright's own pictures are shifted on right-to-left pages that are too wide, so ask Chrome directly there. */
+export async function picture(page, options = {}) {
+  if (!(await page.evaluate(() => getComputedStyle(document.documentElement).direction === 'rtl'))) return page.screenshot(options);
+  const cdp = await page.context().newCDPSession(page);
+  try { return Buffer.from((await cdp.send('Page.captureScreenshot', { format: options.type || 'png', ...(options.quality ? { quality: options.quality } : {}) })).data, 'base64'); } finally { await cdp.detach().catch(() => {}); }
+}
+
 /** Screenshot of one screenful around y (page coordinates). */
 async function shot(page, viewport, y, extraWidth = 0, rtl = false) {
   const size = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }));
@@ -150,7 +173,7 @@ async function shot(page, viewport, y, extraWidth = 0, rtl = false) {
   const top = Math.max(0, Math.min(Math.round(y), size.h - height));
   if (rtl) { // full-page captures shift right-to-left documents that overflow, so take the real viewport
     await page.evaluate((t) => scrollTo(0, t), top);
-    const image = await page.screenshot({ type: 'jpeg', quality: 78 });
+    const image = await picture(page, { type: 'jpeg', quality: 78 });
     await page.evaluate(() => scrollTo(0, 0));
     return { image: image.toString('base64'), x: 0, y: top, width: viewport.width, height: viewport.height, screen: viewport.width };
   }
@@ -159,7 +182,6 @@ async function shot(page, viewport, y, extraWidth = 0, rtl = false) {
 }
 
 const NOWHERE = { x: 0, y: 0, w: 0, h: 0 }; // a finding about the whole page has no box
-const ORDER = ['blank', 'crash', 'clipped', 'spill', 'overlap', 'unreadable', 'silent-failure', 'no-empty-state', 'endless-loading', 'sideways', 'no-focus', 'mouse-only', 'image-collapse', 'image-unnamed', 'font', 'custom'];
 
 async function visit(browser, url, persona, viewport, base, opts) {
   const t0 = Date.now();
@@ -170,6 +192,9 @@ async function visit(browser, url, persona, viewport, base, opts) {
     const error = (kind, at, detail = {}, severity = 'error') => issues.push({ kind, severity, selector: at.selector || 'body', label: at.label || 'body', text: at.text || '', rect: at.rect, detail, count: 1 });
 
     if (persona.text) await page.evaluate(mutateText, persona.text);
+    if (persona.text?.wrap) { await v.click().catch(() => {}); await page.waitForTimeout(300); await page.evaluate(mutateText, persona.text); }
+    let sight;
+    if (persona.vision) { sight = await page.context().newCDPSession(page); await sight.send('Emulation.setEmulatedVisionDeficiency', { type: persona.vision }); }
     if (persona.zoom) await page.evaluate(scaleText);
     if (persona.numbers && !(await page.evaluate(inflateNumbers))) skipped = 'There are no figures on this page.';
     if (persona.mutate) await page.evaluate(persona.mutate);
@@ -221,6 +246,17 @@ async function visit(browser, url, persona, viewport, base, opts) {
           error(persona.api === 'empty' ? 'no-empty-state' : 'silent-failure', spot || {});
         }
       }
+      if (persona.vision) for (const l of found.colorOnly) error('color-only', l, { ratio: l.ratio });
+      if (persona.dark) {
+        if (found.palette === base.found.palette) skipped = 'This page has no dark mode.';
+        const was = new Set(base.found.faint.map((f) => f.selector));
+        for (const f of found.faint.filter((f) => !was.has(f.selector))) error('low-contrast', f, { ratio: f.ratio });
+      }
+      if (persona.slow) {
+        if (!v.late()) skipped = 'Nothing on this page arrives late.';
+        const moved = await page.evaluate(() => (window.__wuEarly || []).filter(([e]) => e.isConnected && e.checkVisibility()).map(([e, y], k) => { e.setAttribute('data-wu-moved', k); const r = e.getBoundingClientRect(); return { k, by: Math.round(Math.abs(r.top + scrollY - y)), size: r.width * r.height }; }).filter((m) => m.by >= 40).sort((a, b) => b.by - a.by || b.size - a.size));
+        if (moved.length) { const at = await locate(page, `[data-wu-moved="${moved[0].k}"]`); if (at) { error('jump', at, { by: moved[0].by }, moved[0].by >= 100 ? 'error' : 'warning'); issues.at(-1).count = moved.length; } }
+      }
       if (persona.images === false) {
         const was = new Map(base.found.images.map((i) => [i.selector, i]));
         for (const i of found.images.filter((i) => i.broken && !was.get(i.selector)?.broken)) {
@@ -251,7 +287,7 @@ async function visit(browser, url, persona, viewport, base, opts) {
       .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'error' ? -1 : 1) || ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.rect.y - b.rect.y);
     // The same mistake on every row of a list is one problem.
     const merged = [];
-    const pageWide = ['font', 'no-focus', 'endless-loading'];
+    const pageWide = ['font', 'no-focus', 'endless-loading', 'color-only', 'low-contrast'];
     const pattern = (i) => i.kind + (i.detail.holder ? '|' + i.detail.holder : pageWide.includes(i.kind) ? '' : '|' + i.selector.replace(/:nth-of-type\(\d+\)/g, ''));
     for (const i of issues) {
       const twin = merged.find((m) => pattern(m) === pattern(i));
@@ -285,6 +321,14 @@ async function visit(browser, url, persona, viewport, base, opts) {
       try {
         const known = new Set(base.found.issues.map((i) => i.kind + '|' + i.selector));
         if (!persona.keyboard) await proveFixes(page, base, merged, viewport);
+        const links = merged.find((i) => i.kind === 'color-only');
+        if (links) {
+          const rules = [links.selector, ...(links.also || [])].map((s) => s.replace(/:nth-of-type\(\d+\)/g, '')).filter((s, k, all) => all.indexOf(s) === k).map((selector) => ({ media: '', selector, declarations: { 'text-decoration': 'underline' } }));
+          const css = toCss(rules);
+          const change = await changeFrom(base, css);
+          await page.addStyleTag({ content: css });
+          if (!(await page.evaluate(detect)).colorOnly.length && change < 0.02) links.proof = { rules, css, change };
+        }
         if (persona.text) for (const i of merged.filter((i) => ['clipped', 'spill'].includes(i.kind) && i.detail.axis === 'x').slice(0, 4)) i.room = await room(page, i);
         limit = await breakingPoint(page, persona, viewport, base.viewport, known, merged.some((i) => ['clipped', 'spill', 'overlap', 'sideways'].includes(i.kind)));
         if (persona.keyboard && merged.some((i) => i.kind === 'no-focus')) {

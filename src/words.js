@@ -2,65 +2,65 @@
 // real translations; `pool` is filler used to reach a realistic length for everything else.
 // The result is meant to be the right SIZE and SCRIPT, not a good translation.
 const table = `
-home|Startseite|الرئيسية|Ana səhifə
-about|Über uns|من نحن|Haqqımızda
-about us|Über unser Unternehmen|من نحن|Haqqımızda
-contact|Kontaktaufnahme|اتصل بنا|Əlaqə
-pricing|Preisübersicht|الأسعار|Qiymətlər
-features|Funktionsübersicht|المميزات|İmkanlar
-products|Produktübersicht|المنتجات|Məhsullar
-services|Dienstleistungen|الخدمات|Xidmətlər
-docs|Dokumentation|الوثائق|Sənədlər
-blog|Neuigkeiten|المدونة|Bloq
-login|Anmelden|تسجيل الدخول|Daxil ol
-log in|Anmelden|تسجيل الدخول|Daxil ol
-sign in|Jetzt anmelden|تسجيل الدخول|Daxil ol
-sign up|Kostenlos registrieren|إنشاء حساب|Qeydiyyatdan keç
-log out|Abmelden|تسجيل الخروج|Çıxış
-logout|Abmelden|تسجيل الخروج|Çıxış
-get started|Jetzt kostenlos loslegen|ابدأ الآن|İndi başla
-learn more|Weitere Informationen|اعرف المزيد|Ətraflı öyrən
-read more|Vollständig weiterlesen|اقرأ المزيد|Ardını oxu
-save|Änderungen speichern|حفظ|Yadda saxla
-save changes|Änderungen übernehmen|حفظ التغييرات|Dəyişiklikləri yadda saxla
-cancel|Abbrechen|إلغاء|Ləğv et
-delete|Unwiderruflich löschen|حذف|Sil
-edit|Bearbeiten|تعديل|Düzəliş et
-add|Hinzufügen|إضافة|Əlavə et
-search|Durchsuchen|بحث|Axtarış
-send|Absenden|إرسال|Göndər
-submit|Formular absenden|إرسال|Göndər
-settings|Einstellungen|الإعدادات|Parametrlər
-profile|Benutzerprofil|الملف الشخصي|Profil
-dashboard|Übersichtsseite|لوحة التحكم|İdarə paneli
-overview|Gesamtübersicht|نظرة عامة|Ümumi baxış
-reports|Auswertungsberichte|التقارير|Hesabatlar
-export|Daten exportieren|تصدير|İxrac et
-invite|Mitglieder einladen|دعوة|Dəvət et
-download|Herunterladen|تنزيل|Yüklə
-upload|Hochladen|رفع ملف|Fayl yüklə
-buy now|Zahlungspflichtig bestellen|اشتر الآن|İndi al
-add to cart|In den Einkaufswagen legen|أضف إلى السلة|Səbətə əlavə et
-checkout|Zur Kasse gehen|إتمام الشراء|Sifarişi tamamla
-cart|Einkaufswagen|السلة|Səbət
-active|Eingeschaltet|نشط|Aktivdir
-pending|Ausstehend|قيد الانتظار|Gözləmədədir
-paid|Vollständig bezahlt|مدفوع|Ödənilib
-overdue|Zahlungsfrist überschritten|متأخر|Vaxtı keçib
-owner|Eigentümerin|المالك|Sahibi
-admin|Administratorin|مدير|İnzibatçı
-member|Mitglied|عضو|Üzv
-team|Mannschaft|الفريق|Komanda
-all|Sämtliche|الكل|Hamısı
-new|Neuigkeit|جديد|Yeni
-view all|Alle Einträge anzeigen|عرض الكل|Hamısına bax
-next|Weiterblättern|التالي|Növbəti
-back|Zurückkehren|رجوع|Geri qayıt
-email|E-Mail-Adresse|البريد الإلكتروني|E-poçt ünvanı
-password|Benutzerkennwort|كلمة المرور|Şifrə
-revenue|Gesamtumsatzerlöse|الإيرادات|Ümumi gəlir
-customers|Kundenübersicht|العملاء|Müştərilər
-orders|Bestellungen|الطلبات|Sifarişlər`.trim().split('\n').map((l) => l.split('|'));
+home|Startseite|الرئيسية|Ana səhifə|Inicio
+about|Über uns|من نحن|Haqqımızda|Acerca de
+about us|Über unser Unternehmen|من نحن|Haqqımızda|Sobre nosotros
+contact|Kontaktaufnahme|اتصل بنا|Əlaqə|Contacto
+pricing|Preisübersicht|الأسعار|Qiymətlər|Precios
+features|Funktionsübersicht|المميزات|İmkanlar|Características
+products|Produktübersicht|المنتجات|Məhsullar|Productos
+services|Dienstleistungen|الخدمات|Xidmətlər|Servicios
+docs|Dokumentation|الوثائق|Sənədlər|Documentación
+blog|Neuigkeiten|المدونة|Bloq|Blog
+login|Anmelden|تسجيل الدخول|Daxil ol|Iniciar sesión
+log in|Anmelden|تسجيل الدخول|Daxil ol|Iniciar sesión
+sign in|Jetzt anmelden|تسجيل الدخول|Daxil ol|Iniciar sesión
+sign up|Kostenlos registrieren|إنشاء حساب|Qeydiyyatdan keç|Registrarse
+log out|Abmelden|تسجيل الخروج|Çıxış|Cerrar sesión
+logout|Abmelden|تسجيل الخروج|Çıxış|Cerrar sesión
+get started|Jetzt kostenlos loslegen|ابدأ الآن|İndi başla|Comenzar ahora
+learn more|Weitere Informationen|اعرف المزيد|Ətraflı öyrən|Más información
+read more|Vollständig weiterlesen|اقرأ المزيد|Ardını oxu|Seguir leyendo
+save|Änderungen speichern|حفظ|Yadda saxla|Guardar
+save changes|Änderungen übernehmen|حفظ التغييرات|Dəyişiklikləri yadda saxla|Guardar cambios
+cancel|Abbrechen|إلغاء|Ləğv et|Cancelar
+delete|Unwiderruflich löschen|حذف|Sil|Eliminar
+edit|Bearbeiten|تعديل|Düzəliş et|Editar
+add|Hinzufügen|إضافة|Əlavə et|Añadir
+search|Durchsuchen|بحث|Axtarış|Buscar
+send|Absenden|إرسال|Göndər|Enviar
+submit|Formular absenden|إرسال|Göndər|Enviar formulario
+settings|Einstellungen|الإعدادات|Parametrlər|Configuración
+profile|Benutzerprofil|الملف الشخصي|Profil|Perfil
+dashboard|Übersichtsseite|لوحة التحكم|İdarə paneli|Panel de control
+overview|Gesamtübersicht|نظرة عامة|Ümumi baxış|Resumen general
+reports|Auswertungsberichte|التقارير|Hesabatlar|Informes
+export|Daten exportieren|تصدير|İxrac et|Exportar
+invite|Mitglieder einladen|دعوة|Dəvət et|Invitar
+download|Herunterladen|تنزيل|Yüklə|Descargar
+upload|Hochladen|رفع ملف|Fayl yüklə|Subir archivo
+buy now|Zahlungspflichtig bestellen|اشتر الآن|İndi al|Comprar ahora
+add to cart|In den Einkaufswagen legen|أضف إلى السلة|Səbətə əlavə et|Añadir al carrito
+checkout|Zur Kasse gehen|إتمام الشراء|Sifarişi tamamla|Finalizar compra
+cart|Einkaufswagen|السلة|Səbət|Carrito
+active|Eingeschaltet|نشط|Aktivdir|Activo
+pending|Ausstehend|قيد الانتظار|Gözləmədədir|Pendiente
+paid|Vollständig bezahlt|مدفوع|Ödənilib|Pagado
+overdue|Zahlungsfrist überschritten|متأخر|Vaxtı keçib|Vencido
+owner|Eigentümerin|المالك|Sahibi|Propietario
+admin|Administratorin|مدير|İnzibatçı|Administrador
+member|Mitglied|عضو|Üzv|Miembro
+team|Mannschaft|الفريق|Komanda|Equipo
+all|Sämtliche|الكل|Hamısı|Todos
+new|Neuigkeit|جديد|Yeni|Nuevo
+view all|Alle Einträge anzeigen|عرض الكل|Hamısına bax|Ver todo
+next|Weiterblättern|التالي|Növbəti|Siguiente
+back|Zurückkehren|رجوع|Geri qayıt|Volver
+email|E-Mail-Adresse|البريد الإلكتروني|E-poçt ünvanı|Correo electrónico
+password|Benutzerkennwort|كلمة المرور|Şifrə|Contraseña
+revenue|Gesamtumsatzerlöse|الإيرادات|Ümumi gəlir|Ingresos totales
+customers|Kundenübersicht|العملاء|Müştərilər|Clientes
+orders|Bestellungen|الطلبات|Sifarişlər|Pedidos`.trim().split('\n').map((l) => l.split('|'));
 const col = (i) => Object.fromEntries(table.map((r) => [r[0], r[i]]));
 
 export const german = {
@@ -84,4 +84,12 @@ export const azerbaijani = {
   names: ['Əliağa Şıxəliyev-Qədirbəyli', 'Gülçöhrə Ağabəyova', 'Məhəmmədəli Hüseynquluzadə'],
   pool: 'və ilə bu hər üçün daha yeni işçi asan sürətli məlumat komanda layihə göstərici tənzimləmə müştəri hesabat bildiriş istifadəçi əməkdaşlıq təhlükəsizlik dəyişiklik gözəl işıqlı cədvəl'.split(' '),
   factor: [[20, 1.3], [1e9, 1.15]],
+};
+// What a browser's page translator does: longer words, and every text wrapped in <font> tags.
+export const spanish = {
+  lang: 'es', wrap: true,
+  dict: col(4),
+  names: ['María Fernanda Gutiérrez Domínguez', 'José Ángel Fernández-Villaverde', 'Guadalupe Hernández Santamaría'],
+  pool: 'y de la que con para una los este más todos sobre equipo proyecto servicio información configuración actualización notificaciones administración disponible rápidamente aplicación seguridad colaboración funcionamiento'.split(' '),
+  factor: [[10, 1.7], [20, 1.45], [1e9, 1.25]],
 };

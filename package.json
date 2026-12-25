@@ -1,7 +1,7 @@
 {
   "name": "worstuser",
   "version": "0.1.0",
-  "description": "Your UI looks great. Now meet your worst user. Ten difficult visitors walk through your page and show you what breaks.",
+  "description": "Your UI looks great. Now meet your worst user. Fourteen difficult visitors walk through your page and show you what breaks.",
   "type": "module",
   "bin": {
     "worstuser": "bin/worstuser.js"

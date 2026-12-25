@@ -76,6 +76,21 @@ export const KINDS = {
     say: () => 'Looks clickable, but the keyboard cannot reach it',
     fix: 'Use a real <button> or <a href>.',
   },
+  'color-only': {
+    title: 'A link you can only see in colour',
+    say: (i) => `Same brightness as the text around it (${i.detail.ratio}:1) and nothing else marks it as a link`,
+    fix: 'Underline links inside running text, or give them another mark that is not colour.',
+  },
+  jump: {
+    title: 'The page jumps while it loads',
+    say: (i) => `Moves ${px(i.detail.by)} after it was already on screen, because something above it arrived late`,
+    fix: 'Reserve the space before the content arrives: width and height on images, a min-height or a skeleton of the real size for data.',
+  },
+  'low-contrast': {
+    title: 'Unreadable in dark mode',
+    say: (i) => `Contrast is ${i.detail.ratio}:1 here, it should be at least 4.5:1`,
+    fix: 'The dark theme changed the background but not this colour (or the other way round). Set both from the same theme tokens.',
+  },
   custom: { title: 'Custom check', say: (i) => i.detail.message || '', fix: '' },
 };
 export const describe = (i) => ({ ...i, title: KINDS[i.kind].title, says: KINDS[i.kind].say(i), fix: KINDS[i.kind].fix });
@@ -97,5 +112,11 @@ export const COMPLAINTS = {
   blank: 'Where did everything go?',
   'no-focus': 'I pressed Tab and got lost.',
   'mouse-only': 'I can see the button. I cannot press it.',
+  'color-only': 'There are links here? Where?',
+  jump: 'I was about to tap that. It moved.',
+  'low-contrast': 'It is dark mode, but is it meant to be THIS dark?',
   custom: 'This is not what I came for.',
 };
+
+/** Worst first. */
+export const ORDER = ['blank', 'crash', 'clipped', 'spill', 'overlap', 'unreadable', 'silent-failure', 'no-empty-state', 'endless-loading', 'sideways', 'jump', 'low-contrast', 'color-only', 'no-focus', 'mouse-only', 'image-collapse', 'image-unnamed', 'font', 'custom'];

@@ -1,10 +1,12 @@
 name: worstuser
-description: Ten difficult visitors walk through your page and show you what breaks.
+description: Fourteen difficult visitors walk through your page and show you what breaks.
 branding: { icon: users, color: blue }
 inputs:
   url: { description: Page to visit, required: true }
   args: { description: Extra command line options, default: '' }
   fail: { description: Fail the job when anyone leaves, default: 'true' }
+  comment: { description: 'Write the result into the pull request (needs permission pull-requests: write)', default: 'true' }
+  token: { description: Token for the comment, default: '${{ github.token }}' }
 runs:
   using: composite
   steps:
@@ -12,17 +14,32 @@ runs:
       with: { node-version: 22 }
     - shell: bash
       run: npm ci --omit=dev --prefix "$GITHUB_ACTION_PATH"
-    - shell: bash
+    - id: visit
+      shell: bash
       env:
         WU_URL: ${{ inputs.url }}
         WU_ARGS: ${{ inputs.args }}
-        WU_FAIL: ${{ inputs.fail }}
+        WORSTUSER_REPORT_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}#artifacts
       run: |
-        [ "$WU_FAIL" = "true" ] && CI_FLAG=--ci || CI_FLAG=
         code=0
-        node "$GITHUB_ACTION_PATH/bin/worstuser.js" "$WU_URL" --out worstuser-report $CI_FLAG $WU_ARGS || code=$?
-        [ -f worstuser-report/fixes.md ] && head -c 900000 worstuser-report/fixes.md >> "$GITHUB_STEP_SUMMARY"
-        exit $code
+        node "$GITHUB_ACTION_PATH/bin/worstuser.js" "$WU_URL" --out worstuser-report --ci $WU_ARGS || code=$?
+        [ -f worstuser-report/comment.md ] && cat worstuser-report/comment.md >> "$GITHUB_STEP_SUMMARY"
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+    - if: always() && inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: bash "$GITHUB_ACTION_PATH/scripts/comment.sh" worstuser-report/comment.md
     - if: always()
       uses: actions/upload-artifact@v4
       with: { name: worstuser-report, path: worstuser-report, if-no-files-found: ignore }
+    - if: always()
+      shell: bash
+      env:
+        CODE: ${{ steps.visit.outputs.code }}
+        WU_FAIL: ${{ inputs.fail }}
+      run: |
+        # 2 means it could not run at all, which is never fine. 1 means somebody left.
+        if [ "$CODE" = "1" ] && [ "$WU_FAIL" != "true" ]; then exit 0; fi
+        exit "${CODE:-2}"

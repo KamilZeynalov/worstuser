@@ -1,6 +1,6 @@
 ---
 name: worstuser
-description: Stress-test a web page with ten difficult visitors (long names, right-to-left, 200% text, 320px phone, empty data, no images, no signal, no mouse) and fix what breaks. Use after building or changing UI, before saying a page is done, or when asked to check responsiveness, localization, empty states, overflow or edge cases.
+description: Stress-test a web page with fourteen difficult visitors (long names, right-to-left, 200% text, 320px phone, empty data, no images, no signal, no mouse) and fix what breaks. Use after building or changing UI, before saying a page is done, or when asked to check responsiveness, localization, empty states, overflow or edge cases.
 ---
 
 # worstuser

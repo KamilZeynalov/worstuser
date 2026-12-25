@@ -6,13 +6,13 @@
 npx worstuser localhost:3000
 ```
 
-![Ten visitors open a nice looking app one by one. A long German name is cut off, Azerbaijani letters fall out of the font, large text spills out of its boxes, an empty list says nothing. At the end everybody has left, and a tested CSS patch brings six of them back.](assets/worstuser.gif)
+![Visitors open a nice looking app one by one. A long German name is cut off, Azerbaijani letters fall out of the font, large text spills out of its boxes, an empty list says nothing. At the end everybody has left, and a tested CSS patch brings seven of them back.](assets/worstuser.gif)
 
-Every screenshot has Maya Cole, $42.10 and four tidy rows. Then real people arrive. `worstuser` opens your page as ten of them, finds what breaks, measures how far it held, and hands you CSS that it has already tested on your page.
+Every screenshot has Maya Cole, $42.10 and four tidy rows. Then real people arrive. `worstuser` opens your page as fourteen of them, finds what breaks, measures how far it held, and hands you CSS that it has already tested on your page.
 
 No account, no API key, no config. It runs on your machine with the Chrome or Edge you already have, and sends nothing anywhere.
 
-[**See a full report**](https://kamilzeynalov.github.io/worstuser/) · [the same app after fixing it](https://kamilzeynalov.github.io/worstuser/fixed/) · or try it now: `npx worstuser demo --open`
+[**Play with it in your browser**](https://kamilzeynalov.github.io/worstuser/play/), nothing to install · [see a full report](https://kamilzeynalov.github.io/worstuser/) · [the same app after fixing it](https://kamilzeynalov.github.io/worstuser/fixed/) · or try it now: `npx worstuser demo --open`
 
 Straight from this repository, without npm: `npx github:KamilZeynalov/worstuser demo --open`
 
@@ -30,6 +30,11 @@ Straight from this repository, without npm: `npx github:KamilZeynalov/worstuser 
 | <img src="assets/visitors/max.svg" width="56" alt=""> | **Moneybags Max**<br>every number has seven digits | Stat cards |
 | <img src="assets/visitors/sam.svg" width="56" alt=""> | **Subway Sam**<br>loses signal while the data loads | Spinners that never stop |
 | <img src="assets/visitors/kim.svg" width="56" alt=""> | **Keyboard Kim**<br>does not own a mouse | Missing focus rings, fake buttons |
+
+| <img src="assets/visitors/iris.svg" width="56" alt=""> | **Iris**<br>sees no colours, only light and dark | Links that differ by colour alone |
+| <img src="assets/visitors/sofia.svg" width="56" alt=""> | **Slow Sofia**<br>gets pictures and data 1.2 seconds late | Pages that jump under your thumb |
+| <img src="assets/visitors/noah.svg" width="56" alt=""> | **Night Owl Noah**<br>reads everything in dark mode at 2 a.m. | Half-finished dark themes |
+| <img src="assets/visitors/tomas.svg" width="56" alt=""> | **Tourist Tomás**<br>lets his browser translate the page | Longer words, and apps that crash when a translator touches them |
 
 They are not edge cases. They are people. The joke is on the page.
 
@@ -54,6 +59,24 @@ That is a real run on a popular free Bootstrap template, with 0% of the normal p
 
 Not "fails at 200%", but **"holds until text is at 150%"**, **"holds down to 365 px"**, **"room for about 14 characters, this text has 23"**. Now you can decide if that is enough.
 
+## Can they actually finish?
+
+A page can look fine and still be a dead end. `walk` does a task twice at the same time: once as you, once as them.
+
+```
+$ npx worstuser walk demo --as rose --do "click Settle up" --do "click Pay now"
+
+  ✓ open the page
+  ✓ click Settle up
+  ✗ click Pay now  it is cut off by div.pay
+
+  Stuck. "click Pay now" works for you and not for Nana Rose.
+```
+
+Kim does it with the keyboard only. Tomás does it on a translated page. Steps are `click`, `type Email = rose@example.com`, `press Enter` and `see Thank you`.
+
+**Let Claude be the visitor.** With the plugin below, say *"try to buy something as Nana Rose"*. Claude looks at the page, chooses the steps, sees what she sees and tells you where she gave up. It runs in your own Claude Code session, so there is no API key to set up. The steps are real clicks: use a test server.
+
 ## Test the whole site
 
 ```bash
@@ -72,6 +95,7 @@ A folder called `worstuser-report`:
 - `patch.css`: the tested fixes. Proof and starting point: move the ideas into your real styles.
 - `fixes.md`: a to-do list with selectors, written for a coding agent (or you).
 - `worstuser.gif`: the visit as a short GIF, for the pull request.
+- `badge.svg` and `comment.md`: for your README and your pull request.
 - `result.json`: everything, for scripts. The next run compares with it: *"Since last time: Nana Rose came back."*
 
 ## Let your agent fix it
@@ -83,7 +107,7 @@ In Claude Code:
 /plugin install worstuser@worstuser
 ```
 
-Then say *"check this page with worstuser and fix what breaks"*. The skill runs the visitors, fixes causes instead of symptoms, and invites them back to check.
+Two skills come with it: one checks a page, one walks through a task. Say *"check this page with worstuser and fix what breaks"*. The skill runs the visitors, fixes causes instead of symptoms, and invites them back to check.
 
 Another agent? The skill is one file, [`skills/worstuser/SKILL.md`](skills/worstuser/SKILL.md). Or hand `fixes.md` to any agent.
 
@@ -96,7 +120,29 @@ Another agent? The skill is one file, [`skills/worstuser/SKILL.md`](skills/worst
     url: http://localhost:4173
 ```
 
-The job fails when somebody leaves. Findings go to the job summary, the report is uploaded as an artifact. Without the action: `npx worstuser <url> --ci`.
+Every pull request gets one comment that says who left and why, with their faces, and it is updated on every push. The full report is attached to the run, and the job fails when somebody leaves (`fail: false` turns that off). For the comment the job needs:
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+```
+
+Pull requests from forks get a read-only token from GitHub, so those only get the job summary. Without the action: `npx worstuser <url> --ci`.
+
+## Show it off
+
+![worstuser: 14/14 stayed](assets/badge.svg)
+
+Every run writes `badge.svg`. Commit it and put it in your README. It is a file, not a service, so it says what you last measured:
+
+```md
+[![worstuser](badge.svg)](https://github.com/KamilZeynalov/worstuser)
+```
+
+## In the browser
+
+`extension/` is a Chrome and Edge extension with eight of the visitors, for the page you are looking at right now. Until it is in a store: open `chrome://extensions`, switch on *Developer mode*, choose *Load unpacked* and pick the folder. It can only touch a page after you click it, and it sends nothing anywhere.
 
 ## Bring your own visitor
 
@@ -122,6 +168,7 @@ The best ones belong in the box. [Send them in](CONTRIBUTING.md).
 ## Options
 
 ```
+walk <url> --as rose --do "click Buy"   do a task as one visitor
 --crawl 10            follow links and visit up to 10 pages
 --click <css>         click this first (repeatable)
 --fast                only find problems, no breaking points or tested fixes
@@ -148,7 +195,7 @@ Text with `text-overflow: ellipsis`, line clamps and scroll areas is treated as 
 - The translated copy is **filler of a realistic length**, not a translation. It tests space and letters, not wording.
 - Nora and Sam need a page that loads **JSON in the browser**. On server-rendered pages they are reported as not tested, never as passed.
 - It does not look inside canvas, iframes or shadow DOM.
-- It is not an accessibility audit. "Everybody stayed" means these ten checks passed, nothing more.
+- It is not an accessibility audit. "Everybody stayed" means these fourteen checks passed, nothing more.
 - It loads your page a few dozen times (about a dozen with `--fast`). Point it at a dev server rather than at someone else's site.
 
 ## Requirements

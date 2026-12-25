@@ -6,7 +6,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run, toHtml, toMarkdown, findPages } from '../src/index.js';
+import { run, toHtml, toMarkdown, findPages, personas, toBadge, toComment, walk } from '../src/index.js';
 import { KINDS, COMPLAINTS } from '../src/issues.js';
 import { serveDemo } from '../demo/server.js';
 
@@ -112,12 +112,12 @@ test('every kind has wording, a fix and a complaint', () => {
   for (const k of Object.keys(KINDS)) assert.ok(KINDS[k].title && KINDS[k].say && COMPLAINTS[k], k);
 });
 test('demo: everybody leaves the broken app and stays in the fixed one', async () => {
-  for (const [variant, stayed] of [['broken', 0], ['fixed', 10]]) {
+  for (const [variant, stayed] of [['broken', 0], ['fixed', 14]]) {
     const demo = await serveDemo(variant);
     try {
       const r = await run(demo.url);
       assert.equal(r.summary.stayed, stayed, toMarkdown(r));
-      assert.equal(r.summary.came, 10);
+      assert.equal(r.summary.came, 14);
       if (variant === 'fixed') assert.equal(r.summary.problems + r.already.length, 0, toMarkdown(r));
     } finally { await demo.close(); }
   }
@@ -175,4 +175,79 @@ test('click opens a dialog before testing', async () => {
 test('crawl stays on the site, skips logout, files and look-alikes', async () => {
   for (const p of ['/c', '/c/a', '/c/post/1', '/c/post/2']) routes[p] = { body: `<a href="/c/a">A</a><a href="/logout">Log out</a><a href="/c/x.pdf">PDF</a><a href="https://example.com/">Out</a><a href="/c/post/1">1</a><a href="/c/post/2">2</a>` };
   assert.deepEqual((await findPages(base + '/c', 10)).map((u) => new URL(u).pathname), ['/c', '/c/a', '/c/post/1']);
+});
+test('page numbers stay page numbers, closed drawers stay closed', async () => {
+  const pager = '<ul style="display:flex;list-style:none;padding:0">' + [1, 2, 3, 4].map((n) => `<li style="width:40px;border:1px solid"><a href="#">${n}</a></li>`).join('') + '</ul>';
+  assert.equal((await visit('max', pager)).mood, 'skipped');
+  assert.equal((await visit('klaus', '<p>Hello there, this is a page.</p><div style="position:fixed;right:-260px;top:0;width:250px;height:40px;background:#eee">Company navigation menu entries</div>')).mood, 'happy');
+});
+test('iris: links by colour alone', async () => {
+  const p = (s) => `<style>a{color:#444;text-decoration:none;${s}}</style><p style="color:#333">Missing one? Ask in the <a href="#">house chat</a> and someone will help.</p>`;
+  const bad = await visit('iris', p(''));
+  assert.deepEqual(bad.kinds, ['color-only']);
+  assert.match(bad.issues[0].proof.css, /underline/);
+  assert.equal((await visit('iris', p('text-decoration:underline'))).mood, 'happy');
+  assert.equal((await visit('iris', p('font-weight:700'))).mood, 'happy');
+});
+test('sofia: late content must not push the page', async () => {
+  routes['/pic.svg'] = { type: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200"/></svg>' };
+  assert.deepEqual((await visit('sofia', '<img src="/pic.svg" alt=""><p>Read me now</p>')).kinds, ['jump']);
+  assert.equal((await visit('sofia', '<img src="/pic.svg" alt="" width="300" height="200"><p>Read me now</p>')).mood, 'happy');
+  assert.equal((await visit('sofia', '<p>Read me now')).mood, 'skipped');
+});
+test('noah: half a dark theme', async () => {
+  const p = (dark) => `<style>body{background:#fff;color:#222}@media(prefers-color-scheme:dark){body{${dark}}}</style><p>Good evening</p>`;
+  assert.deepEqual((await visit('noah', p('background:#111'))).kinds, ['low-contrast']);
+  assert.equal((await visit('noah', p('background:#111;color:#eee'))).mood, 'happy');
+  assert.equal((await visit('noah', '<p>Good evening')).mood, 'skipped');
+});
+test('tomas: an app that dies when a translator touched it', async () => {
+  const app = `<p id="p">Saved items here</p><button id="b">Refresh list</button><script>const t=p.firstChild;b.onclick=()=>{p.removeChild(t)}</script>`;
+  assert.deepEqual((await visit('tomas', app, { click: ['#b'] })).kinds.filter((k) => k === 'crash'), ['crash']);
+  assert.equal((await visit('tomas', '<p>Saved items here</p>')).mood, 'happy');
+});
+const byId = (id) => personas.find((p) => p.id === id);
+test('walk: stuck for rose, fine for kim, fine for everybody once fixed', async () => {
+  const steps = ['click Settle up', 'click Pay now', 'see All settled'];
+  const broken = await serveDemo('broken'), fixed = await serveDemo('fixed');
+  try {
+    const rose = await walk(broken.url, byId('rose'), steps);
+    assert.equal(rose.stuck.step, 'click Pay now');
+    assert.match(rose.stuck.why, /cut off by div\.pay/);
+    assert.equal((await walk(broken.url, byId('kim'), steps)).stuck, null);
+    for (const id of ['rose', 'fatima', 'tomas']) assert.equal((await walk(fixed.url, byId(id), steps)).stuck, null, id);
+  } finally { await broken.close(); await fixed.close(); }
+});
+test('walk: forms, fake buttons for kim, unknown steps', async () => {
+  routes['/form'] = { body: `<!doctype html><title>f</title><style>${css}</style><label>Email <input id="e"></label><div style="cursor:pointer" onclick="o.textContent='Thanks '+e.value">Send it</div><p id="o"></p>` };
+  const steps = ['type Email = a = b', 'click Send it', 'see Thanks a = b'];
+  assert.equal((await walk(base + '/form', byId('klaus'), steps)).stuck, null);
+  const kim = await walk(base + '/form', byId('kim'), steps);
+  assert.equal(kim.stuck.step, 'click Send it');
+  assert.match(kim.stuck.why, /Tab/);
+  await assert.rejects(walk(base + '/form', byId('rose'), ['click Nothing here']), /normal page either/);
+  await assert.rejects(walk(base + '/form', byId('rose'), ['jump around']), /do not understand/);
+});
+test('badge and pull request comment', async () => {
+  const v = await visit('klaus', '<div class="x|y" style="width:120px;overflow:hidden;white-space:nowrap">Maya Cole</div>');
+  assert.match(toBadge(v.result.summary), /0\/1 stayed/);
+  v.result.visitors[0].issues[0].selector = 'div<img src=x>|@someone';
+  const md = toComment(v.result, 'https://example.com/run');
+  assert.ok(md.startsWith('<!-- worstuser -->'));
+  assert.ok(!md.includes('<img src=x>') && !md.includes('@someone'));
+  assert.equal(md.split('\n').find((l) => l.includes('Klaus')).match(/(?<!\\)\|/g).length, 4);
+});
+test('comment.sh updates its own comment instead of adding another', { skip: process.platform === 'win32' }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wu-gh-'));
+  await writeFile(join(dir, 'c.md'), '<!-- worstuser -->');
+  const sh = fileURLToPath(new URL('../scripts/comment.sh', import.meta.url));
+  for (const [id, verb] of [['', 'POST'], ['77', 'PATCH']]) {
+    await writeFile(join(dir, 'gh'), `#!/bin/sh\ncase "$*" in *--paginate*) echo "${id}";; *) echo "$*" > "${dir}/called";; esac\n`, { mode: 0o755 });
+    await new Promise((r) => execFile('bash', [sh, join(dir, 'c.md')], { env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: 'a/b', PR: '5' } }, r));
+    const called = await readFile(join(dir, 'called'), 'utf8');
+    assert.ok(called.includes(`-X ${verb}`) && called.includes(id ? 'comments/77' : 'issues/5/comments'), called);
+  }
+});
+test('the extension ships the same code as the command line', async () => {
+  for (const f of ['inpage', 'words', 'personas', 'avatars', 'issues', 'live']) assert.equal(await readFile(new URL(`../extension/lib/${f}.js`, import.meta.url), 'utf8'), await readFile(new URL(`../src/${f}.js`, import.meta.url), 'utf8'), `${f}.js differs, run: npm run docs`);
 });

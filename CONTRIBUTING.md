@@ -12,7 +12,8 @@ You need Node 20 or newer and Chrome or Edge.
 
 1. Add them to `src/personas.js`. One person, one honest condition.
 2. Draw them in `src/avatars.js` (120 × 120 SVG, flat shapes, same eyes and mouth helpers).
-3. Add a test page to `test/run.test.js` that breaks for them, and one that does not.
+3. Run `npm run docs` so the extension and the playground get them too.
+4. Add a test page to `test/run.test.js` that breaks for them, and one that does not.
 
 The joke is always on the page, never on the visitor.
 

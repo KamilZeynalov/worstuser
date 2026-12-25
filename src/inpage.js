@@ -2,7 +2,8 @@
 // Each one must be self-contained: no imports, no outer variables.
 
 /** Turn every piece of visible copy into another language / length. */
-export function mutateText({ dict, pool, names, factor, lang, dir }) {
+export function mutateText({ dict, pool, names, factor, lang, dir, wrap }) {
+  const done = (window.__wuDone ||= new WeakSet()); // safe to call again after the page changed
   const FIRST = new Set('james john robert michael william david richard joseph thomas charles mary patricia jennifer linda elizabeth barbara susan jessica sarah karen emma olivia ava sophia isabella mia charlotte amelia harper evelyn liam noah oliver elijah lucas mason logan ethan jacob alexander daniel matthew henry jackson sebastian jack aiden owen samuel anna alice bob carol dave eve frank grace jane kate laura lisa maria mark max nick paul peter sam sofia steve tom alex chris jordan taylor morgan casey jamie riley priya amara leo maya theo nina omar zoe'.split(' '));
   const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const stretch = (n) => { for (const [max, f] of factor) if (n <= max) return f; return 1; };
@@ -51,15 +52,20 @@ export function mutateText({ dict, pool, names, factor, lang, dir }) {
   let changed = 0;
   for (const n of nodes) {
     const p = n.parentElement;
-    if (!p || p.closest('script,style,noscript,template,code,pre,kbd,samp,textarea,svg,[contenteditable=""],[contenteditable=true],[translate=no],.material-icons,.material-symbols-outlined,.material-symbols-rounded,[data-worstuser-ignore]')) continue;
+    if (!p || done.has(n) || p.closest('script,style,noscript,template,code,pre,kbd,samp,textarea,svg,[contenteditable=""],[contenteditable=true],[translate=no],.material-icons,.material-symbols-outlined,.material-symbols-rounded,[data-worstuser-ignore]')) continue;
     const t = translate(n.nodeValue);
     if (t == null) continue;
-    n.nodeValue = n.nodeValue.match(/^\s*/)[0] + t + n.nodeValue.match(/\s*$/)[0];
+    const text = n.nodeValue.match(/^\s*/)[0] + t + n.nodeValue.match(/\s*$/)[0];
+    if (wrap) {
+      const outer = document.createElement('font'), inner = document.createElement('font');
+      inner.textContent = text; outer.append(inner); done.add(inner.firstChild);
+      n.replaceWith(outer);
+    } else { n.nodeValue = text; done.add(n); }
     changed++;
   }
   for (const i of document.querySelectorAll('input[type=submit],input[type=button],input[type=reset]')) {
-    const t = translate(i.value);
-    if (t) { i.value = t; changed++; }
+    const t = done.has(i) ? null : translate(i.value);
+    if (t) { i.value = t; done.add(i); changed++; }
   }
   return changed;
 }
@@ -69,17 +75,18 @@ export function scaleText(amount = 1) {
   if (window.__wuPlan) for (const [el, size, ratio] of window.__wuPlan) { el.style.setProperty('font-size', size + 'px', 'important'); if (ratio) el.style.setProperty('line-height', String(ratio), 'important'); }
   const own = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
   const els = [...document.body.querySelectorAll('*')].filter((el) => !el.closest('svg') && (own(el) || el.matches('input,select,textarea')));
-  const first = !window.__wuPlan;
-  const originals = [];
+  const known = new Map((window.__wuPlan || []).map((p) => [p[0], p]));
   const plan = els.map((el) => {
     const cs = getComputedStyle(el);
-    const px = parseFloat(cs.fontSize);
+    const seen = known.get(el);
+    const px = seen ? seen[1] : parseFloat(cs.fontSize);
     const f = 1 + ((px <= 18 ? 2 : px >= 48 ? 1.15 : 2 - ((px - 18) / 30) * 0.85) - 1) * amount;
     const lh = parseFloat(cs.lineHeight);
-    originals.push([el, px, lh ? lh / px : 0]);
-    return [el, px * f, lh ? lh / px : 0];
+    const ratio = seen ? seen[2] : lh ? lh / px : 0;
+    known.set(el, [el, px, ratio]);
+    return [el, px * f, ratio];
   });
-  if (first) window.__wuPlan = originals;
+  window.__wuPlan = [...known.values()];
   for (const [el, size, ratio] of plan) {
     el.style.setProperty('font-size', size + 'px', 'important');
     if (ratio) el.style.setProperty('line-height', String(ratio), 'important');
@@ -101,6 +108,13 @@ export function inflateNumbers(digits = 7) {
     const s = n.nodeValue.trim();
     if (!s || n.parentElement.closest('script,style,code,pre,time,svg,[data-worstuser-ignore]')) continue;
     if (/^(19|20)\d\d$/.test(s) || /\d[:/]\d|\d-\d/.test(s)) continue; // years, clocks, dates
+    if (/^\d{1,3}$/.test(s)) {
+      // 1 2 3 in a row are page numbers, steps or a calendar. Those never reach a million.
+      let row = n.parentElement;
+      while (row.parentElement && row.parentElement !== document.body && row.parentElement.innerText.trim() === s) row = row.parentElement;
+      const near = [row.previousElementSibling, row.nextElementSibling].map((e) => parseInt(e?.innerText, 10));
+      if (near.some((v) => Math.abs(v - s) === 1) || row.closest('[class*=pagin i],[aria-label*=pagin i],[class*=calendar i],[class*=datepicker i],[class*=stepper i],[role=grid]')) continue;
+    }
     const m = s.match(/^([+\-−]?\s?)([$€£₼₺¥₹]\s?)?(\d[\d.,\s]*)([kKmMbB%]?)(\s?[$€£₼₺¥₹])?(\s*(?:\/|per\b)?\s*[\p{L}]{0,12})$/u);
     if (!m) continue;
     const money = m[2] || m[5];
@@ -214,15 +228,16 @@ export function detect() {
       if (!done) {
         if (s.textOverflow === 'ellipsis' && hx && ox > 1) { done = true; }              // deliberate
         else if (s.webkitLineClamp && s.webkitLineClamp !== 'none') { done = true; }      // deliberate
-        else if ((hx && !scrollX_ && ox > 2) || (hy && !scrollY_ && oy > Math.max(3, fs * 0.35))) {
-          found = ['clipped', a, { axis: hx && ox > 2 ? 'x' : 'y', by: Math.round(hx && ox > 2 ? ox : oy) }]; done = true;
-        } else if (!floating && isBox(a) && ((!scrollX_ && ox > 2) || (!scrollY_ && oy > Math.max(3, fs * 0.35)))) {
-          found = ['spill', a, { axis: ox > 2 ? 'x' : 'y', by: Math.round(ox > 2 ? ox : oy) }]; done = true;
+        else if ((hx && !scrollX_ && ox > 5) || (hy && !scrollY_ && oy > Math.max(3, fs * 0.35))) {
+          found = ['clipped', a, { axis: hx && ox > 5 ? 'x' : 'y', by: Math.round(hx && ox > 5 ? ox : oy) }]; done = true;
+        } else if (!floating && isBox(a) && ((!scrollX_ && ox > 5) || (!scrollY_ && oy > Math.max(3, fs * 0.35)))) {
+          found = ['spill', a, { axis: ox > 5 ? 'x' : 'y', by: Math.round(ox > 5 ? ox : oy) }]; done = true;
         }
       }
       if (s.position === 'absolute' || s.position === 'fixed') floating = true;
     }
     if (srOnly) continue;
+    if (t.left >= vw - 1 || t.right <= 1) continue; // parked beside the screen: a closed drawer, a slide that is not up yet
     if (!found && !done && pageHidden && !scrollX_ && (t.right > vw + 2 || t.left < -2) && t.left < vw * 2 && t.right > -vw) {
       found = ['clipped', el, { axis: 'x', by: Math.round(Math.max(t.right - vw, -t.left)), screen: true }];
     }
@@ -285,7 +300,8 @@ export function detect() {
         const x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2 + sx, y = (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2 + sy;
         overlaps++;
         const list = layers(x, y);
-        if (list) {
+        if (!list) continue;
+        {
           // Both must be painted here, with nothing solid between them (that would be a popup).
           const ia = list.findIndex((e) => e === a.el || a.el.contains(e)), ib = list.findIndex((e) => e === b.el || b.el.contains(e));
           if (ia < 0 || ib < 0) continue;
@@ -324,5 +340,44 @@ export function detect() {
   const busy = [...document.querySelectorAll('[aria-busy=true],[class*=spinner i],[class*=skeleton i],[class*=loading i]')].filter((el) => shown(el) && box(el).width > 4)
     .map((el) => ({ selector: selector(el), label: label(el), rect: pageRect(box(el)) }));
 
-  return { issues: [...issues.values()], texts, images, mouseOnly, busy, height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth, vw, chars: document.body.innerText.trim().length };
+  // --- links that differ from the text around them by colour alone ---
+  const ratioOf = (c1, c2) => { const [p, q] = [lum(c1), lum(c2)].sort((x, y) => y - x); return (p + 0.05) / (q + 0.05); };
+  const colorOnly = [];
+  for (const a of document.body.querySelectorAll('p a[href],li a[href],dd a[href],td a[href],figcaption a[href]')) {
+    const p = a.parentElement, s = css(a), q = css(p);
+    const around = [...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue.trim()).join(' ');
+    if (around.length < 20 || !a.innerText.trim() || !shown(a) || a.querySelector('img,svg,button') || a.closest('nav')) continue;
+    if (/underline/.test(s.textDecorationLine) || parseFloat(s.borderBottomWidth) || alpha(s.backgroundColor) > 0.05 || s.fontWeight !== q.fontWeight || s.fontStyle !== q.fontStyle || s.fontSize !== q.fontSize) continue;
+    const ratio = /^rgb/.test(s.color) && /^rgb/.test(q.color) ? ratioOf(s.color, q.color) : 9;
+    if (ratio < 3) colorOnly.push({ selector: selector(a), label: label(a), text: a.innerText.trim().slice(0, 80), rect: pageRect(box(a)), ratio: +ratio.toFixed(1) });
+  }
+
+  // --- text and the plain colour behind it ---
+  const canvas = document.createElement('i');
+  canvas.style.cssText = 'position:absolute;background:Canvas;width:0;height:0';
+  document.body.append(canvas);
+  const paper = getComputedStyle(canvas).backgroundColor;
+  canvas.remove();
+  const faint = [], palette = [];
+  const seenText = new Set();
+  for (const { el, text } of lines) {
+    if (seenText.has(el)) continue;
+    seenText.add(el);
+    const fg = css(el).color;
+    let bg = null;
+    for (let a = el; a; a = a.parentElement) {
+      const s = css(a);
+      if (s.backgroundImage !== 'none' || +s.opacity < 0.95) { bg = 'unknown'; break; }
+      const o = alpha(s.backgroundColor);
+      if (o > 0.95) { bg = s.backgroundColor; break; }
+      if (o > 0.03) { bg = 'unknown'; break; }
+    }
+    bg ||= paper;
+    if (palette.length < 200) palette.push(fg + bg);
+    if (bg === 'unknown' || !/^rgb/.test(fg) || !/^rgb/.test(bg) || alpha(fg) < 0.95) continue;
+    const ratio = ratioOf(fg, bg);
+    if (ratio < 3) faint.push({ selector: selector(el), label: label(el), text: text.trim().slice(0, 80), rect: pageRect(box(el)), ratio: +ratio.toFixed(1) });
+  }
+
+  return { colorOnly, faint, palette: palette.join(), issues: [...issues.values()], texts, images, mouseOnly, busy, height: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth, vw, chars: document.body.innerText.trim().length };
 }

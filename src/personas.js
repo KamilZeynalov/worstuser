@@ -1,4 +1,4 @@
-import { german, arabic, azerbaijani } from './words.js';
+import { german, arabic, azerbaijani, spanish } from './words.js';
 
 const DESK = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 780 };
@@ -12,6 +12,9 @@ const PHONE = { width: 390, height: 780 };
  *   angry     { kind: 'quote' } for findings this visitor has an opinion on
  *   api       'empty' | 'offline': what JSON requests return
  *   images    false: no picture ever arrives
+ *   vision    'achromatopsia': see the page without colour
+ *   slow      milliseconds that pictures, fonts and data arrive late
+ *   dark      ask for the dark version of the page
  *   keyboard  walk the page with Tab
  *   mutate    your own function, runs in the page (see docs in README)
  */
@@ -36,4 +39,12 @@ export const personas = [
     happy: 'You told me it failed. That is all I ask.', angry: { crash: 'Is it still loading? Hello?' } },
   { id: 'kim', name: 'Keyboard Kim', trait: 'does not own a mouse', viewport: DESK, keyboard: true,
     happy: 'I always knew where I was.' },
+  { id: 'iris', name: 'Iris', trait: 'sees no colours, only light and dark', viewport: DESK, vision: 'achromatopsia',
+    happy: 'I found every link. I could not tell you their colour.' },
+  { id: 'sofia', name: 'Slow Sofia', trait: 'gets pictures and data 1.2 seconds late', viewport: PHONE, slow: 1200,
+    happy: 'It filled in around me and nothing jumped.' },
+  { id: 'noah', name: 'Night Owl Noah', trait: 'reads everything in dark mode at 2 a.m.', viewport: DESK, dark: true,
+    happy: 'Easy on the eyes. All of it.' },
+  { id: 'tomas', name: 'Tourist Tomás', trait: 'lets his browser translate the page', viewport: PHONE, text: spanish,
+    happy: 'I understood it and it survived.', angry: { crash: 'I translated the page and it died.', clipped: 'The translation does not fit.', spill: 'The translation does not fit.', overlap: 'The translation does not fit.' } },
 ];

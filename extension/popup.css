@@ -1,0 +1,20 @@
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;src:url(fonts/familjen-latin.woff2);unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"Familjen Grotesk";font-weight:400 700;src:url(fonts/familjen-latin-ext.woff2);unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F}
+:root{--bg:#fff;--ink:#16172b;--sub:#565a76;--line:#d9dcea;--blue:#2b3bff;--red:#d92d20;--green:#0b7a53;--soft:#f1f3fa}
+@media(prefers-color-scheme:dark){:root{--bg:#121322;--ink:#f0f1fb;--sub:#a9adc9;--line:#333652;--blue:#96a0ff;--red:#ff8a7e;--green:#5fd6a4;--soft:#1c1e33}}
+*{box-sizing:border-box}body{margin:0;width:372px;padding:18px;background:var(--bg);color:var(--ink);font:15px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-wrap:anywhere}
+h1{margin:0 0 14px;font-size:24px;line-height:1.1;letter-spacing:-.03em}
+#crowd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
+#crowd button{border:0;background:none;padding:0;color:inherit;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;text-align:start}
+#crowd svg{display:block;width:100%;height:auto;border-radius:16px;margin-bottom:5px}
+#crowd button[aria-pressed=true] svg{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blue)}
+#crowd button:disabled{opacity:.5;cursor:progress}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+#result{margin-top:16px;background:var(--soft);border-radius:16px;padding:14px}
+#result p{margin:0}.hint,.what{color:var(--sub)}
+.quote{font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.02em;margin-bottom:10px!important}
+.left .quote{color:var(--red)}.happy .quote{color:var(--green)}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;max-height:210px;overflow:auto}
+li b{display:block}code{font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--sub)}
+footer{margin-top:14px;color:var(--sub);font-size:13px}footer p{margin:0}
+#reset{width:100%;border:2px solid var(--ink);background:none;color:var(--ink);font:inherit;font-weight:700;border-radius:12px;padding:8px;margin-bottom:10px;cursor:pointer}

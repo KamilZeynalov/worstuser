@@ -24,6 +24,10 @@ main{max-width:1160px;margin:0 auto;padding:24px 20px 56px}
 .btn.ghost{background:#e2edea;color:var(--sea)}
 .photo{display:block;border-radius:12px;margin-top:14px}
 .cap{color:var(--sub);font-size:15px;margin:12px 0 16px}
+/* Settle up */
+.pay{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px #10302f40;padding:18px 20px;z-index:5}
+.pay h3{margin:0 0 4px;font-size:19px}.pay p{color:var(--sub);margin-bottom:12px}
+.cap a{color:#4b5fa8}
 .add{border:2px dashed #a9c4be;border-radius:12px;color:var(--sea);font-weight:600;text-align:center;cursor:pointer}
 .skeleton{height:58px;margin-top:12px;border-radius:12px;background:#e6efec}
 @media(max-width:640px){.top{padding:14px 20px;gap:20px}nav{gap:16px;font-size:15px}main{padding:16px 16px 40px}.banner{padding:24px}.banner h1{font-size:30px}.panel{padding:16px}}

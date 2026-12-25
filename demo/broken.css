@@ -22,3 +22,5 @@ body{font-family:Sora,sans-serif}
   .name{width:104px}.owes{right:104px}.btn{width:92px;font-size:14px}
   .banner,.panel{min-width:350px}
 }
+.pay{height:138px;overflow:hidden}
+@media(prefers-color-scheme:dark){body{background:#0c1b1b}.stat,.panel,.top{background:#142827;border-color:#27403e}}

@@ -28,7 +28,6 @@ No account, no API key, no config. It runs on your machine with the Chrome or Ed
 | <img src="assets/visitors/max.svg" width="56" alt=""> | **Moneybags Max**<br>every number has seven digits | Stat cards |
 | <img src="assets/visitors/sam.svg" width="56" alt=""> | **Subway Sam**<br>loses signal while the data loads | Spinners that never stop |
 | <img src="assets/visitors/kim.svg" width="56" alt=""> | **Keyboard Kim**<br>does not own a mouse | Missing focus rings, fake buttons |
-
 | <img src="assets/visitors/iris.svg" width="56" alt=""> | **Iris**<br>sees no colours, only light and dark | Links that differ by colour alone |
 | <img src="assets/visitors/sofia.svg" width="56" alt=""> | **Slow Sofia**<br>gets pictures and data 1.2 seconds late | Pages that jump under your thumb |
 | <img src="assets/visitors/noah.svg" width="56" alt=""> | **Night Owl Noah**<br>reads everything in dark mode at 2 a.m. | Half-finished dark themes |
@@ -107,7 +106,7 @@ In Claude Code:
 
 Two skills come with it: one checks a page, one walks through a task. Say *"check this page with worstuser and fix what breaks"*. The skill runs the visitors, fixes causes instead of symptoms, and invites them back to check.
 
-Another agent? The skill is one file, [`skills/worstuser/SKILL.md`](skills/worstuser/SKILL.md). Or hand `fixes.md` to any agent.
+Another agent? The skill is one file, [`plugin/skills/worstuser/SKILL.md`](plugin/skills/worstuser/SKILL.md). Or hand `fixes.md` to any agent.
 
 ## In CI
 
@@ -195,6 +194,10 @@ Text with `text-overflow: ellipsis`, line clamps and scroll areas is treated as 
 - It does not look inside canvas, iframes or shadow DOM.
 - It is not an accessibility audit. "Everybody stayed" means these fourteen checks passed, nothing more.
 - It loads your page a few dozen times (about a dozen with `--fast`). Point it at a dev server rather than at someone else's site.
+
+## Did a visitor catch something?
+
+A star helps the next developer find this. A [missing visitor](https://github.com/KamilZeynalov/worstuser/issues/new/choose) or a false alarm helps even more.
 
 ## Requirements
 

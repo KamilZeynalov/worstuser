@@ -13,8 +13,7 @@
     "bin",
     "src",
     "demo",
-    "assets/fonts",
-    "skills"
+    "assets/fonts"
   ],
   "engines": {
     "node": ">=20"

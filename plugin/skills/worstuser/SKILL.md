@@ -12,7 +12,7 @@ A page that looks right with "John Smith" and four tidy rows is not finished. Ch
 Start the app (dev server or preview build), then:
 
 ```bash
-npx --yes worstuser http://localhost:3000 --out .worstuser
+npx --yes worstuser@0.1.0 http://localhost:3000 --out .worstuser
 ```
 
 Add `.worstuser/` to `.gitignore`. For one screen of a larger app pass its full URL. Behind a login, pass `--storage-state <file>` with a saved Playwright login. If the app renders late, add `--wait-for "<css selector>"`. For a whole site add `--crawl 20`; for a menu or dialog, `--click "<css selector>"`.
@@ -39,7 +39,7 @@ Some findings carry CSS that was **tested on the live page**: it removes the pro
 
 ## 4. Check again
 
-Re-run only who complained: `npx worstuser <url> --out .worstuser --only klaus,rose --fast`. When they stay, run everybody once more, because a fix for one can break another.
+Re-run only who complained: `npx --yes worstuser@0.1.0 <url> --out .worstuser --only klaus,rose --fast`. When they stay, run everybody once more, because a fix for one can break another.
 
 ## 5. Report
 

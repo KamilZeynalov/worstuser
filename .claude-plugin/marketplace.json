@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "worstuser",
-      "source": "./",
+      "source": "./plugin",
       "description": "Send fourteen difficult visitors to your page and fix what breaks."
     }
   ]

@@ -11,12 +11,12 @@ description: Try to finish a real task on a web page (buy, sign up, book, pay, s
 
 ## 1. Pick a goal and two or three visitors
 
-Take the goal from the user, or choose the most important thing the page is for. Good first choices: `rose` (200% text), `kim` (no mouse), `tomas` (translated by the browser), `fatima` (right to left). `npx worstuser --list` shows all.
+Take the goal from the user, or choose the most important thing the page is for. Good first choices: `rose` (200% text), `kim` (no mouse), `tomas` (translated by the browser), `fatima` (right to left). `npx --yes worstuser@0.1.0 --list` shows all.
 
 ## 2. Look around
 
 ```bash
-npx --yes worstuser walk http://localhost:3000 --as rose --out .worstuser-walk
+npx --yes worstuser@0.1.0 walk http://localhost:3000 --as rose --out .worstuser-walk
 ```
 
 It prints what can be pressed and filled in, by name, and saves a picture of what each of the two sees.
@@ -26,7 +26,7 @@ It prints what can be pressed and filled in, by name, and saves a picture of wha
 Every run starts again from the first page, so keep the earlier steps and add one:
 
 ```bash
-npx --yes worstuser walk http://localhost:3000 --as rose --out .worstuser-walk \
+npx --yes worstuser@0.1.0 walk http://localhost:3000 --as rose --out .worstuser-walk \
   --do "click Add to cart" --do "click Checkout" --do "type Email = rose@example.com"
 ```
 

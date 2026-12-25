@@ -251,3 +251,15 @@ test('comment.sh updates its own comment instead of adding another', { skip: pro
 test('the extension ships the same code as the command line', async () => {
   for (const f of ['inpage', 'words', 'personas', 'avatars', 'issues', 'live']) assert.equal(await readFile(new URL(`../extension/lib/${f}.js`, import.meta.url), 'utf8'), await readFile(new URL(`../src/${f}.js`, import.meta.url), 'utf8'), `${f}.js differs, run: npm run docs`);
 });
+
+test('the plugin runs the version that this repository is', async () => {
+  const fs = await import('node:fs');
+  const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+  const { version } = JSON.parse(read('package.json'));
+  assert.equal(JSON.parse(read('plugin/.claude-plugin/plugin.json')).version, version);
+  for (const s of ['worstuser', 'worstuser-walk']) {
+    const calls = read(`plugin/skills/${s}/SKILL.md`).match(/npx --yes \S+/g);
+    assert.ok(calls.length);
+    for (const c of calls) assert.equal(c, `npx --yes worstuser@${version}`);
+  }
+});

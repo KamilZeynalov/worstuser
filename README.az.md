@@ -19,10 +19,8 @@ Saytını on dörd çətin istifadəçi kimi açır, nəyin sındığını tapı
 ## 1. Demoda sına
 
 ```bash
-npx github:KamilZeynalov/worstuser demo --open
+npx worstuser demo --open
 ```
-
-npm-də yayımlandıqdan sonra qısası: `npx worstuser demo --open`
 
 Eyni saytın düzəldilmiş versiyası üçün sonuna `--fixed` əlavə et.
 
@@ -31,7 +29,7 @@ Eyni saytın düzəldilmiş versiyası üçün sonuna `--fixed` əlavə et.
 Layihəni adi qaydada işə sal (`npm run dev`), sonra **ikinci** terminalda:
 
 ```bash
-npx github:KamilZeynalov/worstuser localhost:3000 --open
+npx worstuser localhost:3000 --open
 ```
 
 Port fərqlidirsə, onu yaz (Vite adətən `localhost:5173`). Canlı saytın ünvanı da olar. Yalnız öz saytlarını yoxla.
@@ -39,7 +37,7 @@ Port fərqlidirsə, onu yaz (Vite adətən `localhost:5173`). Canlı saytın ün
 Bütün saytı yoxlamaq üçün (ən çox 20 səhifə):
 
 ```bash
-npx github:KamilZeynalov/worstuser localhost:3000 --crawl 20 --open
+npx worstuser localhost:3000 --crawl 20 --open
 ```
 
 Nəticədə bir xəritə çıxır: sətirlər səhifələr, sütunlar ziyarətçilərdir. Səhifənin adına klikləyəndə tam hesabatı açılır.
@@ -80,13 +78,13 @@ Sonra yaz: *"bu səhifəni worstuser ilə yoxla və sınanları düzəlt"*.
 Yalnız gedənləri çağır, sonda hamını bir də:
 
 ```bash
-npx github:KamilZeynalov/worstuser localhost:3000 --only klaus,rose
+npx worstuser localhost:3000 --only klaus,rose
 ```
 
 ## 6. İstifadəçi işi axıra çatdıra bilirmi?
 
 ```bash
-npx github:KamilZeynalov/worstuser walk localhost:3000 --as rose --do "click Buy now" --do "type Email = rose@example.com" --do "see Thank you"
+npx worstuser walk localhost:3000 --as rose --do "click Buy now" --do "type Email = rose@example.com" --do "see Thank you"
 ```
 
 Eyni addımları iki nəfər atır: adi istifadəçi və personaj. Adi istifadəçidə alınan addım personajda alınmasa, alət harada və niyə ilişdiyini yazır.
